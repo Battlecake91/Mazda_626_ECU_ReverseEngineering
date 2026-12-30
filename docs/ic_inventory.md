@@ -15,7 +15,7 @@
 | IC8 | `74HC595` | Shift register | Serial-to-parallel output register | Exact downstream function not yet fully mapped. |
 | IC9 | `74HC74AP` | Dual D flip-flop | Two-stage divider for IC7 timer clock | Divides E / bus-enable clock down; output on IC9 Pin5 feeds IC7 clock inputs via F1. |
 | IC10 | `TC5564APL` | SRAM, 8K x 8 | External RAM | Visible window selected at `0x2C00-0x2FFF` via IC17 `/Y3`. |
-| IC11 | `27C256` | EPROM, 32 KiB | Program ROM | Likely mapped at `0x8000-0xFFFF`; confirm with reset vector at dump offset `0x7FFE/0x7FFF`. |
+| IC11 | `27C256` | EPROM, 32 KiB | Program ROM | Mapped at `0x8000-0xFFFF` (confirmed by reset vector `0x8E5E`). |
 | IC13 | `TC4051BP` | 8-channel analog mux/demux | Analog multiplexing | Exact channels not fully mapped. |
 | IC17 | `74HC138AP` | 3-to-8 decoder | External peripheral decoder | Decodes A10-A12 with A13/A14 and IC1:14 select. |
 | IC20 | `74HC00AP` | Quad NAND | Bus read/OE and select logic | Generates global `/OE` from R/W and E; ROM `/CE` inverter; other signal inverters. |

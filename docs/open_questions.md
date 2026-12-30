@@ -2,30 +2,52 @@
 
 > Working documentation. Not an official Mazda or Denso document. Confidence varies; measured project data has priority over generic internet pinouts.
 
+## Resolved by firmware analysis
 
-## Open / To Be Confirmed
-| Topic | Current State | Next Useful Action |
+| Topic | Result | Where |
 |---|---|---|
-| ROM start address | Likely `0x8000-0xFFFF` for 27C256 | Confirm using reset vector at EPROM offset `0x7FFE/0x7FFF`. |
-| IC3 input bit semantics | Electrical sources known | Determine meaning of IC500/IC6 signals by tracing secondary board / firmware accesses. |
-| F pin output | 330 ohm small low-side driver | Determine whether MIL, diagnostic, or small relay/logical output. |
-| 3G / G distributor functions | Both ignition/distributor-related candidates | Verify exact distributor signal names by harness / oscilloscope. |
-| IC20 Gate 3 / C10 node | Timing/reset/status candidate | Trace external C10 node and IC1:11 behavior. |
-| IC6:22 / Schaltung 1 | IC6 comparator/status path into IC1:9 via IC20 Gate2 | Determine physical input source and firmware meaning. |
-| SE074 logic | Injector pre-driver logic strongly suspected | Determine exact channel/bank/phase behavior between IC7 outputs, IC1 direct lines, IC700/IC701 and injector outputs. |
-| External connector pinout | Working list exists | Continue verifying remaining A/B/2x/3x pins against harness and PCB topology. |
+| ROM start address | `0x8000-0xFFFF` confirmed, reset vector `0x8E5E` | [`firmware/02`](firmware/02_startup_scheduler_interrupts.md) |
+| Internal memory map | RAM at `$0000` (keep-alive `0000-001F`), registers at `$1000-$107F` | [`firmware/01`](firmware/01_memory_map_and_io.md) |
+| IC4 RS swap | Confirmed by the PIA init sequence | [`firmware/01`](firmware/01_memory_map_and_io.md) |
+| `0x2401` bit7 / A20 | External watchdog strobe, only while the main loop is alive | [`firmware/02`](firmware/02_startup_scheduler_interrupts.md) |
+| IC7 timer use | Three single-shot injector channels B/D/F, 2 us clock, no IRQ | [`firmware/04`](firmware/04_fuel_injection.md) |
+| Why 3 timer outputs for 6 injectors | A/C/E on HC11 OC4/OC3/OC2 -> IC700, B/D/F on PTM -> IC701 | [`firmware/04`](firmware/04_fuel_injection.md) |
+| IC3 bit semantics | Debounced switch inputs (`MODE_FLAGS_53`); individual bit meanings still open (see below) | [`firmware/03`](firmware/03_sensors_and_engine_position.md) |
+| Output functions | Actuator circuit test + DTC table identify PRC, purge, EGR x2, IAC, VRIS x2, fan relay | [`firmware/08`](firmware/08_diagnostics_and_test_modes.md) |
+| F pin / MIL | MIL = PORTD bit1 (connector F still to be traced) | [`firmware/08`](firmware/08_diagnostics_and_test_modes.md) |
+| Ghidra HC11 module | `ghidra-hc11-lang`, `HC-11:BE:16:default` | [`ghidra_hc11_setup.md`](ghidra_hc11_setup.md) |
 
----
+## Still open - needs measurements on the board / car
 
-
-## Additional Useful Checks
-
-| Topic | Why It Matters | Suggested Check |
+| Topic | What the firmware says | Suggested check |
 |---|---|---|
-| Exact HC11 Ghidra module name | Reproducible setup | Record local Ghidra processor module repository/release name. |
-| ROM reset vector | Confirms ROM base | Compare EPROM bytes at dump offset `0x7FFE/0x7FFF` with expected vector at CPU `0xFFFE/0xFFFF`. |
-| IC700 vs IC701 injector phasing | Explains 3 timer outputs for 6 injectors | Scope IC7 O1/O2/O3, IC1 direct SE074 lines and injector transistor gates together. |
-| IC3 bit semantics | Turns electrical map into software meaning | Cross-reference firmware reads from `0x2800` with IC500 input tracing. |
-| IC20 Gate 3 / C10 node | Unknown status/timing/reset function | Trace C10 node and observe IC1:11 during reset and runtime. |
-| SE123 exact behavior | Separates driver outputs from status/control pins | Bench-test channels with current limiting or infer from load-side topology. |
-| Connector pin confidence | Needed for final ECU pinout | Continue measuring from connector pins to driver stages and IC pins. |
+| TCNT tick | 2 us is strongly implied by the scaling (rpm thresholds, rev limit, idle target), but the prescaler register was not identified | Scope PA3 (IAC PWM): the period should be 4.1 ms (0x800 ticks) |
+| Crank angle of events A/B | Spark `0x49` = event B; 10 deg BTDC is assumed | Timing light: in spark mode 1 (cranking or AFM unplugged) the spark is exactly at event B |
+| Injector channel -> connector | A/C/E = PA4/PA5/PA6 -> IC700, B/D/F = PTM O1..O3 -> IC701; SE074 in->out order unknown | Continuity IC1 pins 3/4/5 -> IC700:4/5/6 -> T711/T731/T751 -> 3U/3W/3Y |
+| Which cylinder is phase 0 | Defined by the cam signal transition | Scope cam (PA1) vs injector outputs |
+| IC1 pin <-> port bit mapping | PA3..PA7 = IC1:6..3 inferred from the descending A8-A15 order | Continuity test |
+| IGT pin | PA7/OC1, low = dwell | Trace PA7 to connector G or 3G |
+| Fan relays | `$1002` bits 4/5/6 (bit4 = DTC 67) | Trace to 2P / 3L / 3N |
+| Fuel pump relay | `$1002` bit1 (set below 500 rpm) is the candidate | Trace to 3T |
+| PIA PB5 (IC800:7) | Active during fuel cut, cold engine or faults | Trace the IC800 output; A/T unit signal? |
+| `$1002` bit7 | Sync-fallback / backup-mode output | Trace; is it an ignitor bypass / IGf select? |
+| Monitor output (`$1033.3`, PWM 3+4) | Diagnosis monitor (switch / O2 monitor) | Trace to the diagnosis connector |
+| Actuator monitor PIA PA4 | Read back during the actuator test | Trace to the SE123 / driver status lines |
+| `MODE_FLAGS_53` bits (IC3) and `55.2/55.3` | Load / range switches, A/T signals | Switch each input on the bench and watch which IC3 bit toggles |
+| Unused analog inputs | AN2 (digital level), AN4, mux X0 unused; X3 and X7 both feed battery | Trace AN2/AN4/X0/X7 |
+| Knock interface | SPI threshold byte + PD5 latch, window compare `$1054/$1050`, pulse count `$1073/$1075` | Identify the knock IC (secondary board) |
+| `FFD2` auxiliary pulses | Plausibility check in sync-fallback mode (IGf-like) | Find the pin of the custom interrupt |
+| AFM characteristic | Airflow ~ 1/V^2 linearisation | Measure the AFM output vs airflow |
+| Absolute units | Coolant/IAT index -> deg C, battery index -> V, `ENGINE_LOAD_BD` -> mg/stroke | Bench: resistor substitution on the NTC inputs, variable supply |
+| Vehicle speed scaling | Pulses per 3 x 655 ms windows | Count VSS pulses vs speed |
+| 3G / G distributor functions | Only one IGT output (PA7) found in firmware | Harness / oscilloscope |
+| IC20 Gate 3 / C10 node | Goes to IC1:11 (not referenced as a port bit by the analysis) | Trace C10 node, observe IC1:11 during reset |
+
+## Additional useful checks
+
+| Topic | Why it matters | Suggested check |
+|---|---|---|
+| Checksum balance word | Needed for modified calibrations: word sum `8000-FFFF` must stay `AA55` | Verify that `FFBE` (unreferenced) is the intended balance word |
+| `0xE9BA` `LDX $00` | Probable original firmware bug in the idle integrator cap | Compare with other KL05 ROM revisions if available |
+| VRIS solenoid polarity | Firmware energises VRIS 1 (PB2, 3J) at part load above 500 rpm and only at 3250-6250 rpm at full load | Energise 3J and watch whether the shutter valve opens or closes |
+| SE074 pin 7 / PTM polarity | PTM one-shot output polarity vs active-low OC outputs | Scope IC701:4 and IC700:4 during injection |

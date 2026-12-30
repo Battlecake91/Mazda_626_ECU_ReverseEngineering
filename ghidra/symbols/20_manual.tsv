@@ -1,0 +1,18 @@
+0000	label	KAM_MAGIC_5AA5_0000	Keep-alive RAM valid marker: 0x5AA5 written at 971E, checked at 96A6 (CHECK_KEEP_ALIVE_RAM); separate value 0xAA55 is checked at 8EB1 as self-test reset marker	confirmed
+007c	label	DTC_FLAGS_ENGINE_7C	Current engine-signal DTC bits (verified via TBL_DTC_FLASH_BITS_F7A6/F7F3): .1=code01 ignition (no writer in this firmware), .6=02 Ne(crank), .3=03 G(cam), .2=04, .4=05 knock, .7=08 airflow meter, .0=actuator-test baseline fault; MIL mask 0xDC (code 01 does not light MIL)	confirmed
+007e	label	DTC_FLAGS_SENSOR_7E	Current sensor DTC bits (verified via F7A6/F7F3): .0=09 coolant, .1=10 intake air temp, .2=12 throttle pos, .3=14 baro, .4=16 EGR, .5=69 fan thermo sensor; MIL mask 0x3F	confirmed
+0082	label	DTC_FLAGS_O2_82	O2/feedback DTC bits (verified via F7A6/F7F3): .0=15, .1=17, .2=23, .3=24; MIL mask 0x0F	confirmed
+0080	label	DTC_ACTTEST_80	Actuator circuit test DTC bits: .0=25 PRC, .1=26 purge, .2=28 EGR vacuum, .3=29 EGR vent, .4=34 IAC, .6=67 fan relay (do not light MIL)	confirmed
+0081	label	DTC_ACTTEST_81	Actuator circuit test DTC bits: .1=41 VRIS1, .2=46 VRIS2 (do not light MIL)	confirmed
+1008	label	MCU_PORTD_1008	Port D; bit1 = MIL / check-engine lamp output (UPDATE_MIL_AND_MONITOR_F5BA); bit5 = knock IC SPI latch	strong
+e9ba	label	PROBABLE_BUG_LDX_0000_E9BA	Likely original firmware bug: clamp compares X with limit stored in $24 (CPX $24) but then loads LDX $00 (DE 00) instead of LDX $24 (DE 24); on overflow the ISC integrator 2C9A gets the KAM magic 0x5AA5	strong
+a0d6	label	SPEED_SHIFT_CHAIN_A0D6	Variable-count LSRD chain entered via computed return address (PSHX at A0B4 + RTS at A0D5), ends with STD ENGINE_SPEED_DE	confirmed
+a0dd	label	TBL_RECIPROCAL_A0DD	9 x 16-bit reciprocal table used by CALC_ENGINE_SPEED_SCALE_FROM_PERIOD_A09E (index = normalised E9 high nibble 8..15)	confirmed
+00e9	label	ENGINE_PERIOD_CURRENT_E9	Time per 120 deg crank (between A events) = 2 x TCNT delta => 1 us units if TCNT = 2 us; FFFF = stopped. RPM = 20,000,000 / E9	strong
+2c02	label	SPARK_ADVANCE_OUTPUT_2C02	Final spark advance used by the scheduler: 1 count = 0.234 deg crank (120/512), 0x49 = spark at crank event B (~10 deg BTDC assumed); verified at D4C3-D4DB	strong
+2c3d	label	SPARK_DELAY_FROM_B_2C3D	Delay from crank event B to spark (us) = ((0x49-2C02)*F9>>8)>>1 - latency 2C41*4	confirmed
+2c3b	label	SPARK_DELAY_FROM_A_2C3B	Delay from crank event A (60 deg before B) to spark (us) = F9/2 + (0x49-2C02)*F9/512 - latency	confirmed
+00f9	label	PREDICTED_ENGINE_PERIOD_F9	Predicted 120 deg period (us) = E9 +/- acceleration term (gains 8478..847B), used for spark/dwell timing	strong
+1002	label	MCU_PORT_1002	Custom output port (DDR $1003): bit1 = set while rpm < 500 (fuel pump relay candidate, active low = on when running), bit4 fan relay (DTC 67, high=on), bit5 fan relay (low=on), bit6 fan relay (high=on), bit7 sync-fallback/backup ignition mode, bits2/3 spare	strong
+0122	label	O2_A_ACTIVATION_TIMER_0122	Activation timer of O2 sensor A (AN6, flags 61, bank A/C/E); expiry sets DTC 23 (82.2)	confirmed
+0121	label	O2_B_ACTIVATION_TIMER_0121	Activation timer of O2 sensor B (AN5, flags 5F, bank B/D/F); expiry sets DTC 15 (82.0)	confirmed

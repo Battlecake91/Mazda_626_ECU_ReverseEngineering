@@ -31,7 +31,7 @@ Current role: unknown Denso custom IC. The connection to the shared SE074 pins s
 
 ## IC700 SE074
 
-See [SE074 injector driver hypothesis](se074_injector_driver_hypothesis.md).
+See [SE074 injector driver hypothesis](se074_injector_pre_driver.md).
 
 Known supplies:
 
@@ -45,7 +45,7 @@ Known supplies:
 
 ## IC701 SE074
 
-See [SE074 injector driver hypothesis](se074_injector_driver_hypothesis.md).
+See [SE074 injector driver hypothesis](se074_injector_pre_driver.md).
 
 Known supplies:
 

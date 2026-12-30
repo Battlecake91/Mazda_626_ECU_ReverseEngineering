@@ -1,0 +1,3 @@
+# addr count stride ptroffset name kind
+90a1 9 2 0 SCHED_SLOT_TABLE_90A1 func
+f947 9 2 0 JT_F947 func

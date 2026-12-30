@@ -1,0 +1,7 @@
+f8da code Return target pushed (PSHX #F8DA) before JT_F947 dispatch
+fcf9 func No direct caller found (unreferenced code / alternate entry)
+fd49 func No direct caller found (unreferenced code / alternate entry)
+fe3f func No direct caller found (unreferenced code / alternate entry)
+ff8b func No direct caller found (shift helper entry chain)
+ff76 code shift chain
+ff83 code shift chain

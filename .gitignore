@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------
+# Ghidra
+# ---------------------------------------------------------------
+# Project lock files (created while a project is open)
+*.lock
+*.lock~
+# Pre-save / temporary buffer files inside the project database
+*.rep/**/tmp*.ps
+*.rep/**/~*.tmp
+# Ghidra analysis/export scratch output
+ghidra_out/
+*.gzf.tmp
+# Compiled SLEIGH files (if a processor module is copied into the repo)
+*.sla
+
+# ---------------------------------------------------------------
+# Python / scripts
+# ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ---------------------------------------------------------------
+# Editors / IDEs
+# ---------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---------------------------------------------------------------
+# OS files
+# ---------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------
+# Image editor temporary / backup files
+# ---------------------------------------------------------------
+*.psd~
+*.tmp
