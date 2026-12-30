@@ -1,0 +1,35 @@
+fcec	func	LIB_CLAMP_A_X0MAX_X1MIN	A = clamp(A, min=X[1], max=X[0])	confirmed
+fcf9	func	LIB_HYST_BAND_FLAG	Hysteresis band check of A against X[0]..X[1], sets/clears flag mask B in $30/$31, returns A=X[2] (no direct caller)	strong
+fd21	func	LIB_HYST_THRESHOLD_BITS	Loop over threshold pairs at X, compares $32, builds bit mask in $30; count in $31	strong
+fd49	func	LIB_HYST_THRESHOLD_BITS_ALT	Alternate entry into LIB_HYST_THRESHOLD_BITS (no direct caller)	strong
+fd94	func	LIB_MUL_X16_A8_SHR8	D = (X * A) >> 8	confirmed
+fd9f	func	LIB_MUL_X16_A8_24BIT	X:A = X * A (24-bit result, X = high 16 bits)	confirmed
+fdb1	func	LIB_MUL_D16_X16	16x16 multiply D*X, upper bits returned in X:A (scratch $30-$33)	strong
+fdd9	func	LIB_MUL_X_BY_FACTOR_SAT_A	X * correction factor in D (A biased by 0x80), saturates to 0xFFFF	strong
+fdf9	func	LIB_MUL_X_BY_FACTOR_SAT_B	Variant of LIB_MUL_X_BY_FACTOR_SAT_A, saturates to 0xFFFF	strong
+fe19	func	LIB_DIV_X16_BY_A8	D = X / A (IDIV), 0 on divide by zero	confirmed
+fe23	func	LIB_AXIS_NORMALIZE	Table header at X-3 = [max,min,scale]: A=(clamp(A)-min)*scale -> A=index, B=fraction	confirmed
+fe3f	func	LIB_TABLE1D_U8_NOINTERP	LIB_AXIS_NORMALIZE then A = X[index] (no direct caller)	confirmed
+fe47	func	LIB_TABLE1D_U8_HDR	LIB_AXIS_NORMALIZE then LIB_INTERP1D_U8	confirmed
+fe4a	func	LIB_INTERP1D_U8	A=index, B=fraction/256, X=table: A = X[i] + (X[i+1]-X[i])*B/256	confirmed
+fe63	func	LIB_INTERP1D_U8_STEP32	A clamped to 0xE0, axis step 0x20 (8 breakpoints), then LIB_INTERP1D_U8	confirmed
+fe6f	func	GET_DE_NORMALIZED	D = (clamp($00DE, 0x200..0x1C00) - 0x200) / 2	confirmed
+fe83	func	LIB_INTERP1D_U16_BY_COOLANT_B1	16-bit table lookup over COOLANT_TEMP_B1 (clamped 0xE0, step 0x20)	confirmed
+fe8f	func	LIB_INTERP1D_U16	A=index, B=fraction, X=table of words: D = X[i] + (X[i+1]-X[i])*B/256	confirmed
+febf	func	LIB_FILTER16	First-order filter/blend: if $30 != 0, D = D -/+ ((D - X[0]) * $30 / 256)	strong
+fee3	func	LIB_INTERP2D_U8	2D map bilinear interpolation (8-bit), X axis/Y axis indices in A/$30, table header before X	strong
+ff3e	func	LIB_STEP_LIMIT	Step/rate limiter helper using flags in $30/$31 and limits at X[0]/X[1]	working
+ff76	label	LIB_LSRD7_SAT8	D >>= 7, then saturate to 8 bit in B	confirmed
+ff78	func	LIB_LSRD5_SAT8	D >>= 5, B = 0xFF if A != 0	confirmed
+ff7b	func	LIB_LSRD2_SAT8	D >>= 2, B = 0xFF if A != 0	confirmed
+ff83	label	LIB_LSRD7	D >>= 7	confirmed
+ff85	func	LIB_LSRD5	D >>= 5	confirmed
+ff87	func	LIB_LSRD3	D >>= 3	confirmed
+ff8b	func	LIB_ASRD7	Signed D >>= 7 (no direct caller, entries inside chain)	confirmed
+ff9a	func	LIB_ASLD3_SAT16	D <<= 3 saturating to 0xFFFF	confirmed
+ff9d	func	LIB_ASLD2_SAT16	D <<= 2 saturating to 0xFFFF	confirmed
+ffa7	func	INC_EVENT_AGE_COUNTERS_2CF9	Saturating increment of 3 age counters at $2CF9..$2CFB (interrupt-safe)	confirmed
+0030	label	LIB_SCRATCH_30	Math library scratch $30-$35	confirmed
+998e	func	WATCHDOG_KICK_PIA_PB7	Toggles IC4 PIA Port B bit7 (PB7 -> R30 -> A20 -> MP611/SE134 reset path): external watchdog strobe	strong
+9724	func	DEFAULT_ISR_TRAP	BRA * endless loop; unused vectors land here (watchdog will reset)	confirmed
+90a1	label	SCHED_SLOT_TABLE_90A1	Binary-weighted scheduler: slot k (trailing ones of $86) runs every 2^(k+1) loop ticks	confirmed

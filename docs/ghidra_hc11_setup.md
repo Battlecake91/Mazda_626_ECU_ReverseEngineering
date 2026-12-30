@@ -5,9 +5,13 @@
 
 ## Processor / Language Module
 
-The firmware analysis is being done in Ghidra using a third-party Motorola 68HC11 / MC68HC11 processor-language module.
+The firmware analysis is done in Ghidra (tested with 12.2) using the third-party SLEIGH module **`ghidra-hc11-lang`**
+(ZIP `ghidra-hc11-lang-main`, based on the Ghidra HCS08/HCS12 specs and the M68HC11 Reference Manual Rev. 6.1).
 
-The exact library/repository name still needs to be recorded in the repo once confirmed from the local Ghidra installation or downloaded ZIP. Document it here once known instead of guessing, because fake precision is how bad schematics are born.
+- Language ID: `HC-11:BE:16:default`, version 2.0.
+- Install: copy the module to `<ghidra>/Ghidra/Processors/HC11` so that `HC11/data/languages/HC11.slaspec` exists. Ghidra compiles the `.sla` on first use, or you can run `support/sleigh -l HC11.slaspec` in that folder.
+
+The fully annotated program, symbol files and rebuild scripts are described in [`firmware/ghidra_project.md`](firmware/ghidra_project.md).
 
 ## Suggested Import Settings
 
@@ -16,7 +20,7 @@ The exact library/repository name still needs to be recorded in the repo once co
 | CPU family | Motorola 68HC11 / HC11-compatible language module |
 | ROM binary base | `0x8000` |
 | ROM block size | 32 KiB for `27C256` |
-| Reset vector check | EPROM dump offset `0x7FFE/0x7FFF` should correspond to CPU vector address `0xFFFE/0xFFFF` |
+| Reset vector check | Confirmed: dump offset `0x7FFE` = `8E 5E`, reset entry `0x8E5E` |
 | Endianness | Big-endian for HC11-style vectors/opcodes |
 | External peripherals | Mark as volatile, non-executable |
 | External RAM | Mark read/write, non-executable, non-volatile |
@@ -26,9 +30,8 @@ The exact library/repository name still needs to be recorded in the repo once co
 
 | Block | Start | End | Access |
 |---|---:|---:|---|
-| `MCU_INTERNAL_REGS` | `0x0000` | `0x007F` | R/W, volatile |
-| `MCU_INTERNAL_RAM` | `0x0080` | `0x047F` | R/W |
-| `MCU_INTERNAL_EEPROM` | `0x0D80` | `0x0FFF` | R/W |
+| `INT_RAM` (keep-alive `0000-001F`) | `0x0000` | `0x03FF` | R/W (firmware uses `0000-01A0`) |
+| `MCU_REGS` | `0x1000` | `0x107F` | R/W, volatile (`INIT = $01`) |
 | `IC7_TIMER_BASE` | `0x2000` | `0x23FF` | R/W, volatile |
 | `IC4_PIA_BASE` | `0x2400` | `0x27FF` | R/W, volatile |
 | `IC3_INPUT_PORT` | `0x2800` | `0x2BFF` | R, volatile |

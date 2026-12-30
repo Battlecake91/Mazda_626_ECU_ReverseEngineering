@@ -28,12 +28,20 @@ This repository collects the current working notes for reverse engineering a Maz
 | [`docs/ghidra_hc11_setup.md`](docs/ghidra_hc11_setup.md) | Ghidra setup notes for HC11-style firmware analysis. |
 | [`docs/firmware_analysis.md`](docs/firmware_analysis.md) | Current firmware labels, variables and analysis notes. |
 | [`docs/open_questions.md`](docs/open_questions.md) | Unresolved topics and next useful checks. |
+| [`docs/peripherals.md`](docs/peripherals.md) | Peripheral address windows and timer/injector path summary. |
+| [`docs/daughterboard_denso_ics.md`](docs/daughterboard_denso_ics.md) | Secondary-board Denso ICs (SE134, MP611, ...). |
+
+## Firmware Reverse Engineering
+
+The complete firmware analysis (all 285 functions, RAM map, calibration maps, fuel/ignition/idle/diagnosis logic) is in
+[`docs/firmware/`](docs/firmware/README.md). The annotated Ghidra program, symbol files, rebuild scripts, full annotated
+listing and pseudo-C are in [`ghidra/`](docs/firmware/ghidra_project.md).
 
 ## Current High-Level Model
 
-- IC1 is the main custom MCU / CPU with an external 8-bit data bus and external address bus.
-- IC11 is a 32 KiB `27C256` EPROM, currently treated as `0x8000-0xFFFF` until the reset vector confirms it.
-- IC10 is external SRAM, visible through the decoded external window at `0x2C00-0x2FFF`.
+- IC1 is the main custom MCU / CPU (68HC11 derivative, register block at `$1000`, internal RAM at `$0000`) with an external 8-bit data bus and external address bus.
+- IC11 is a 32 KiB `27C256` EPROM mapped at `0x8000-0xFFFF` (confirmed: reset vector `0xFFFE` = `0x8E5E`).
+- IC10 is external SRAM, visible through the decoded external window at `0x2C00-0x2FFF` (confirmed: cleared at reset, stack at `0x2EFF`).
 - IC17 `74HC138` decodes external peripheral windows from `0x2000` through `0x2FFF`.
 - IC20 `74HC00` generates global read `/OE`, ROM `/CE`, and several status/inverter signals.
 - IC4 `HD63BP21P` PIA has corrected register select wiring: Pin35 RS1 = A0 and Pin36 RS0 = A1.

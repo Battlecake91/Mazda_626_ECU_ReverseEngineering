@@ -1,0 +1,1061 @@
+0000	label	KAM_VALID_MARKER_0000	Keep-alive RAM marker word: 5AA5 = KAM valid (CHECK_KEEP_ALIVE_RAM); AA55 pattern over 0x0000-0x001F at reset = self-test reset marker (sets 2CF5=A5)	confirmed
+0003	label	KAM_TPS_CLOSED_LEARNED_0003	Learned closed-throttle TPS (10-bit counts <=255), complement at 0x0002; default CAL 8E10 = 0xBE / Warm-start-preserved learned throttle-closed ADC value (10-bit counts, < 0x100); 57.10 closed when TPS_RAW10_CE <= 0003+CAL8036-CAL8037	strong
+0005	label	KAM_IDLE_TPS_STEP_0005	Idle-TPS learning step/offset value (0x80 neutral, default 0x81), complement at 0x0004	working
+0006	label	KAM_O2_LEARN_CORR_BANK1_INV_06	Complement copy of 0x07 (battery-backed RAM 0x00-0x1F is not cleared at boot)	strong
+0007	label	KAM_O2_LEARN_CORR_BANK1_07	Learned bank-1 correction (0x80 neutral, 821E..821D), stored with complement in 0x06, default 0x80 at 96F4	strong
+0008	label	KAM_O2_LEARN_AIRFLOW_BANK1_INV_08	Complement copy of 0x09	strong
+0009	label	KAM_O2_LEARN_AIRFLOW_BANK1_09	Airflow (BB>>4) at which bank-1 correction was learned, used to scale 0x15C	strong
+000a	label	KAM_O2_LEARN_CORR_BANK2_INV_0A	Complement copy of 0x0B	strong
+000b	label	KAM_O2_LEARN_CORR_BANK2_0B	Learned bank-2 correction (0x80 neutral)	strong
+000c	label	KAM_O2_LEARN_AIRFLOW_BANK2_INV_0C	Complement copy of 0x0D	strong
+000d	label	KAM_O2_LEARN_AIRFLOW_BANK2_0D	Airflow reference for bank-2 learned value	strong
+000e	label	PERSIST_FLAGS_0F_COMPL_0E	Complement copy of persistent flag byte $0F (pair checked by warm-start test 96a4)	confirmed
+000f	label	PERSIST_FLAGS_0F	Battery-backed flag byte (init 0x00); bit0 set after first completed ISC learning cycle (e9c8)	confirmed
+0011	label	KAM_IDLE_TPS_LEARNED_FLAG_0011	1 = idle TPS learned, 0 = default; complement at 0x0010	working
+0012	label	KAM_O2_LEARN_VALID_INV_12	Complement copy of 0x13	strong
+0013	label	KAM_O2_LEARN_VALID_13	Learn-valid flags: bit7 bank1 (0x07/0x09 valid), bit6 bank2 (0x0B/0x0D valid); reset to 0x00 (with 0x12=FF) at 96EE	strong
+0014	label	DTC_MEM_7C_INV_14	Complement of DTC_MEM_7C_15 (retained RAM integrity check)	strong
+0015	label	DTC_MEM_7C_15	Stored DTCs from $7C (codes 01,02,03,04,05,08), battery-backed	strong
+0016	label	DTC_MEM_7E_INV_16	Complement of DTC_MEM_7E_17	strong
+0017	label	DTC_MEM_7E_17	Stored DTCs from $7E (codes 09,10,12,14,16,69)	strong
+0018	label	DTC_MEM_82_INV_18	Complement of DTC_MEM_82_19	strong
+0019	label	DTC_MEM_82_19	Stored DTCs from $82 (codes 15,17,23,24 O2 sensors/feedback)	strong
+001a	label	ISC_LEARNED_FLOW_COMPL_1A	16-bit complement of ISC learned value $1C (warm-start integrity check 96bb)	confirmed
+001c	label	KAM_ISC_LEARNED_FLOW_1C	16-bit keep-alive value (default 0x0200, complement at 0x001A, valid range CAL 8A5C..8A5A); consumer outside g1 / 16-bit battery-backed ISC adaptive offset (default 0x200, valid 0x1D2..0x28B), added as 2*1C-0x400 to the ISC flow request; updated by e6cb	confirmed
+0036	label	ISR_ACTIVE_FLAGS_36	In-ISR markers: bit1 TOC1, bit5 TOC5, bit6 custom FFD4	confirmed
+0037	label	ISR_ACTIVE_FLAGS_37	In-ISR markers: bit0 RTI, bit1 TIC1, bit2 TIC2, bit3 TIC3, bit6 custom FFD2	confirmed
+0038	label	SYS_FLAGS_38	RPM band bits from ENGINE_PERIOD_CURRENT_E9: bit0 >=2000, bit1 >=2500, bit2 >=3000, bit3 >=3500, bit4 >=4000, bit5 >=4500, bit6 >=5000, bit7 >=5500 rpm	confirmed
+0039	label	TASK_FLAGS_39	Engine-event task flags from TIC1 path: bit7 every 720 deg, bit6 every 360 deg, bit5 and bit3 every 120 deg, bit2/bit1 per TIC1 edge type (A19D)	confirmed
+003a	label	TOF_EVENT_FLAG_3A	bit7 set by TOF ISR, only cleared by main loop	confirmed
+003b	label	RTI_TASK_FLAGS_3B	bit0 every 8.2 ms, bit k (k>=1) every 2^(k+1) x 4.096 ms (bit7 = 1.05 s); consumed by DISPATCH_RTI_TIMED_TASKS	confirmed
+003c	label	RTI_TASK_FLAGS_3C	bit0 every 8.2 ms (odd RTI ticks), bit1 every 488 ticks = 2.0 s	confirmed
+003d	label	ENGINE_STALL_IDLE_FLAGS_3D	bit0 idle switch debounced, bit1 idle-learn conditions met, bit2 TPS average valid, bit3 prev bit2, bit4 learned value deviates, bit5 prev bit0, bit6 no crank event / engine stopped, bit7 prev DIGITAL_INPUTS_55.0 / bit6 = engine stopped (set by stall timeout 98e7/9776, cleared on engine event a094)	strong
+003f	label	REV_LIMIT_FLAGS_3F	.01 rpm >= REV_LIMIT_RPM_FF (over-rev fuel cut) .02 rpm >= 4500 (speed limiter qualifier)	strong
+0040	label	RPM_FLAGS_40	rpm >= thr bits: .01 1500 .02 1000 .04 5250 .08 2750 .10 3750 .20 4750 .40 5750 (hyst 94 rpm)	confirmed
+0041	label	RPM_BAND_FLAGS_41	rpm >= thr bits: .01 500 .02 1875 .04 2687 .08 3250 .10 4250 .20 6250	confirmed
+0042	label	RPM_IDLE_FLAGS_42	.01 rpm >= IDLE_RPM_THRESHOLD_2CB2 (hyst 94) .02 idle target reached since start (released after stop delay) .04 rpm >= 1000	strong
+0043	label	RPM_FLAGS_43	Hysteresis rpm flags from a45e; bit3 = rpm>=~2000 (CAL 8071), bit4 = rpm>=~500 (CAL 8073) / .01 rpm >= IDLE_RPM_THRESHOLD_2CB2 (hyst 312) .08 >= 2000 (period averaging) .10 >= 500 rpm engine running (hyst 188) .20 >= 5250	confirmed
+0044	label	RPM_FLAGS_44	rpm >= thr bits: .01 4000 .02 5750 .08 875 .10 2500 .20 1312 .40 1000 .80 3500	confirmed
+0045	label	RPM_FLAGS_45	rpm >= thr bits: .01 1687 .02 1687 .04 4000 .08 1000 .10 7000 .20 1844 .40 2344 .80 2844	confirmed
+0046	label	RPM_FLAGS_46	rpm >= thr bits: .01 3344 .02 3844 .04 4344 .08 1000 .10 1000 .20 4844 .40 750 .80 5500	confirmed
+0047	label	RPM_FLAGS_47	.10 rpm >= 4000 (hyst 94) .40 rpm >= 1500 (hyst 687); other bits written elsewhere	confirmed
+0048	label	COOLANT_FLAGS_48	B1 >= thr bits (hyst 8): .01 A0 .02 C0 .04 28 .08 A0 .10 A0 .20 40 (hyst 0x10) .40 A0 .80 60	confirmed
+0049	label	STATE_FLAGS_49	Coolant band bits from TBL 80D7: .01 FE .02 FE .04 E0 .08 C0 .10 A0 .20 A0 .40 B0 .80 C0 (B1 >= thr, hyst 8)	confirmed
+004a	label	COOLANT_THRESH_FLAGS_4A	Coolant band bits from TBL 80E7: .01 40 .02 80 .04 C0 .08 40 .10 B0 .20 A0 .40 B0 .80 B0 (hyst 8) / Coolant B1 hysteresis bits (table 80E7): b0 >=0x40, b1 >=0x80, b6/b7 >=0xB0 (warm)	confirmed
+004b	label	TEMP_A0_FLAGS_4B	TEMP_SENSOR_A0 (B2>>2) low-voltage (hot) bits: .01 <=6B (rel >71) .02 <=79 (rel >7F) .04 <=63 (rel >6D) .08 <=67 (rel >6C)	confirmed
+004c	label	LOAD_FLAGS_4C	load8 >= thr bits: .01 rpm table 8140 .02 0x1A .04 rpm table 814E .08 0x32 .10 rpm table 816A (0 below 3000 rpm) .20 0x36 .40 0x19 .80 0x6F	confirmed
+004d	label	LOAD_FLAGS_4D	.01 load8 >= rpm table 8178 (hyst 0x0C) .02 load8 >= 0xFF (disabled)	confirmed
+004e	label	AIRFLOW_FLAGS_4E	airflow8 >= thr bits: .02 A0 .08 3C .10 B4 .40 50	confirmed
+004f	label	THROTTLE_FLAGS_4F	Throttle opening bits: .01 >= rpm table 8186 (0x85, WOT) .02 >=85 .04 >=28 .08 >=99 .10 >=43 .20 >=06 (off idle) .40 >=0 .80 >=85	strong
+0050	label	IAT_FLAGS_50	INTAKE_AIR_TEMP_B5 >= thr bits (hyst 8): .01 A0 .02 C8 .04 C0 .08 40	confirmed
+0051	label	BARO_FLAGS_51	BARO_PRESSURE_B7 >= thr bits (hyst 3): .01 AC .02 BA .04 8D	strong
+0052	label	VEHICLE_SPEED_FLAGS_52	VEHICLE_SPEED_COUNT_010A >= thr bits: .01 CB (speed limiter) .02 06 .04 06 .08 FF .10 06 .20 0B	strong
+0053	label	MODE_FLAGS_53	IC3 input port 0x2800 with active-low bits inverted (mask by variant), bit2 forced; bit3 selects many alternate tables / Debounced IC3 switch inputs (2 equal samples); bit meaning per IC3 doc (D3=IC6:8 direct); .08 selects alternative tables (fuel cut, airflow filter, O2 delay, idle target) - likely P/N or A/T range switch; .02/.10/.40 load requests (57.04) / IC3 (2800) switch inputs, polarity-normalised by variant: .0 selects O2 bank for monitor/VRIS timer, .1/.4/.6 electrical-load type switches (-> $57.2), .3 selects EGR/purge maps and A/C delays, .2 ROM/RAM-test select in factory mode, .5 test-mode shift key; physical switches unidentified	strong
+0054	label	IC3_INPUT_LAST_SAMPLE_54	Previous normalised IC3 sample for debounce	confirmed
+0055	label	SWITCH_INPUTS_55	PIA port A bits0-3 + bit6 = PIA PB6 low + bit7 = MCU_PORT_1031 bit3 low (diagnostic TEST input candidate); bit0 starter signal candidate, bit1 idle switch candidate / Debounced inputs: .01-.08 PIA PA0..PA3 (.01 starter signal, .02 idle switch undebounced, .04/.08 2-bit code -> 58.08/58.10/58.20), .40 PIA PB6 (ext B8) inverted, .80 MCU 1031 bit3 inverted / Debounced inputs (acad): .0 PIA PA0 (tester/STA-type line, aborts actuator test, required for factory test), .1 PIA PA1 idle switch, .2/.3 PIA PA2/PA3, .6 A/C switch request (PIA PB6 low, ext. B8), .7 TEN grounded ($1031 bit3 low)	strong
+0056	label	SWITCH_INPUTS_LAST_SAMPLE_56	Previous raw sample for SWITCH_INPUTS_55 debounce	confirmed
+0057	label	ENGINE_THROTTLE_STATE_FLAGS_57	.01 ADC2-switch (variant A) .02 any of 7B.01/.04/.10 .04 load request (53.10/.02/.40 or .02) .08 PB6 input with off-delay .10 TPS closed vs learned .20 idle (closed throttle) .40 idle >= CAL805C ticks .80 idle >= CAL805B ticks (main idle flag, used very widely) / b7 throttle closed confirmed after 805B delay, b6 after 805C, b5 closed-throttle raw (idle switch or TPS), b4 TPS above learned closed + 8036	strong
+0058	label	ENGINE_STATE_FLAGS_58	.02 idle >= CAL805D ticks .04 ADC2-switch (variants 5E&0x0E) .08/.10/.20 decoded PA2/PA3 two-bit input .40 not starter/53.08/53.04, after-start timer 0, not stalled .80 53.08 set and 53.04 clear	strong
+0059	label	ADC_PHASE_FLAGS_59	bit7 toggles each RTI: 1 = bulk conversion phase, 0 = mux advance phase	confirmed
+005a	label	ENGINE_SYNC_FLAGS_5A	.01 sync search pending .02 expected cam edge missing .04 unexpected cam edge .08 phase synchronised .10 cam (PA1) low at this crank edge .20 cam low at previous crank edge .40 captured crank edge rising .80 captured crank edge falling	confirmed
+005b	label	ENGINE_EDGE_INIT_FLAGS_5B	.80 first falling crank edge seen (sync processing enabled) .40 IC1 edge sense initialised .20 IC2 edge sense initialised .10 PORT_1002.7 asserted by sync error .08/.04 period updated/averaged (A014)	strong
+005c	label	VARIANT_SCALE_SEL_5C	From CAL 8031: 1/2/4 selects airflow/charge scale factors (CD/81/CA, 95/77/6E) / From CAL 8031: 1,2 or 4; selects airflow scale (0x95/0x77/0x6E in 9ad7) and charge factor (9bf7) / One-hot from CAL 8031 (1->bit0, 2->bit1, else bit2); selects BD scale 0x7F/0x32/0x9A in be1f	confirmed
+005d	label	VARIANT_CONFIG_5D	Copy of CAL 8030 (0x41): bit6 dual O2 sensors (ADC5 used), bit1 ADC2 used as switch input, bit0/bit1 coding options / Copy of CAL 8030 (0x41): .01 ADC2 switch input used .02 alternative input polarity/ADC2 strap .40 second O2 sensor on ADC_RESULT_BUF_5	strong
+005e	label	VARIANT_CODE_STRAPS_5E	Hardware coding from PIA PA5/PA6/PA7 (pull-up/down coding resistors) and ADC2 / Decoded PIA PA5/PA6/PA7 coding straps: .01 (PA5=0,PA6=1) .02 (PA5=1,PA6=0) .04 (PA5=1,PA6=1,PA7=0) .08 (PA5=PA6=PA7=1) .10 (PA5=0,PA7=1); .02/.08 force baro default; .02 enables speed limiter / Variant code from PIA PA5..PA7 coding straps (resistor-populated pins 7-9): .1 = no EGR/PRC variant, .4 = alternative fan logic, .2/.3 other variants (written AF06)	strong
+005f	label	O2_B_FLAGS_5F	.01 delayed rich .02 2-sample >=0.55V .04 last >=0.55V .08 toggled .10 activated (has been rich) .20 not switching .40 >=0.45V .80 >=0.55V	strong
+0060	label	O2_B_DIAG_FLAGS_60	.01 response test active .02 switch event latch .04 activation timeout armed .08 rich excursion seen .10 lean excursion seen	strong
+0061	label	O2_A_FLAGS_61	Same layout as O2_B_FLAGS_5F for sensor A	strong
+0062	label	O2_A_DIAG_FLAGS_62	Same layout as O2_B_DIAG_FLAGS_60 for sensor A	strong
+0063	label	INJ_CH_START_MODE_FLAGS_63	Bits 1..6 = channel A..F currently scheduled in start (cranking) mode, bit7 = start-injection phase active (016B!=0 or START); compared with 0064 to avoid adding to a pulse of the other mode. Was INJ_OUTPUT_TARGET_FLAGS_63	confirmed
+0064	label	INJ_CH_LAST_MODE_FLAGS_64	Bits 1..6: copy of 0063 channel bit at the last SCHEDULE_INJ_CH_x call (0x7E after init/stall); if 63 xor 64 the new pulse replaces instead of extends. Was INJ_OUTPUT_SHADOW_FLAGS_64	confirmed
+0065	label	INJ_CRANK_SPLIT_LOAD_REQ_65	Bits 1..6: request for channel A..F to load the crank pulse 0126 into its split-pulse remaining word (consumed in RTI)	confirmed
+0066	label	INJ_CRANK_SPLIT_ACTIVE_66	Bits 1..6: channel A..F uses RTI split cranking pulses; cleared when sequential injection takes over	confirmed
+0067	label	ENGINE_FUEL_STATE_67	Was MEAS_ENABLE_FLAGS_67; one-hot engine state: bit0 = engine stopped (set by INIT_05/CHECK_ENGINE_STOPPED/b4c8), other bits (02..80) running states set by bc5x / One-hot fuel state written by UPDATE_FUEL_MODE_67: 0x01 start/crank (also set by stall detect 98e7), 0x02/0x08 fuel cut, 0x10 decel fuel cut, 0x20/0x40 open loop, 0x80 normal closed loop. Was MEAS_ENABLE_FLAGS_67 (misleading) / Existing name kept; actually one-hot fuel/engine mode from BC4A: 0x01 crank/stopped, 0x10 deceleration fuel cut (candidate), 0x80 normal (closed loop allowed); others unknown	strong
+0068	label	FUEL_CUT_COND_FLAGS_68	bit1 = engine speed above fuel-cut threshold 019C/019D (hysteresis), bit2 = decel fuel-cut enable conditions met (bb7e)	strong
+0069	label	INJ_GROUP_MODE_FLAGS_69	bit1 crank pulse method (1 direct 2*126+128, 0 RTI split), bit2/bit3 bank B/D/F cut (prev/now), bit4/bit5 bank A/C/E cut (prev/now), bit6 = copy of 58.6	confirmed
+006a	label	OUTPUT_STATE_FLAGS_6A	Previous-state copies for edge detection: bit0=58.7, bit2=58.6, bit5=57.7, bit6=55.0, bit7=55.0 (b824), bit1=PIA PB4, bit3=57.7, bit4 unused here	confirmed
+006b	label	OUTPUT_REQUEST_FLAGS_6B	bit3 event-enrich request (58.6 rise), bit4 fuel-cut request (bd19), bit5 prev 58.5, bit6 prime-pulse request (58.5 rise), bit7 58.5-rise latch; bit0 set by TIC1 ISR at phase 0/6 / Existing name; bits used here: b0 once-per-rev O2 step tick (ISR phase 0/6), b1 enrich map 0x13C below 8209, b2 closed-loop global enable	confirmed
+006c	label	O2_FB_FLAGS_BANK1_6C	Bank-1 feedback flags: b7 closed loop enabled, b6 reset to 0x400 request, b5 PRC-off richen step, b4 CL started with PRC on, b3 new learn value, b2 step tick, b1 O2-check ramp active	strong
+006d	label	O2_FB_FLAGS_BANK2_6D	Bank-2 feedback flags, same layout as O2_FB_FLAGS_BANK1_6C	strong
+006e	label	SYNC_FALLBACK_STATE_6E	.01 PORT_1002.7 fallback output asserted .02 aux plausibility window started .04 aux pulse check failed (latched) .08 aux pulse check passed; .40/.80 used by UPDATE_INJ_PHASE_AND_DISPATCH	strong
+006f	label	SPARK_MODE_6F	One-hot spark mode: 1 fixed/crank, 2 fixed 847D, 4 idle, 8 map	strong
+0070	label	SPARK_MODE_ISR_70	Copy of 6F for ISR (D891 uses bits 0x05)	strong
+0071	label	IGN_KNOCK_FLAGS_71	b0 copy of 49.7, b3 use knock fallback map 8718, b4 clear knock retard request, b6 surge retard active, b7 spark late (scheduled from event B) / Bits (knock part): bit3 = low-octane spark map selected (ce4e uses 2D map 8718 instead of 8644), bit4 = map-switch event (ce41 clears retard 2C05 once), bit0 = previous state of $49.7; bits 6/7 written by other ignition code	strong
+0072	label	IGN_PREV_INPUTS_72	Previous states for edge detection: b0 53.5, b1 53.4, b2 53.1, b6 67.4 fuel cut, b7 58.4	strong
+0073	label	KNOCK_HW_FLAGS_73	bit2 = knock window armed via custom compare $1054 (set d908, cleared d99d/ccbc); bit1 = copy of $1031.1 latched in FFD4 ISR	confirmed
+0074	label	ISC_MODE_FLAGS_74	Exclusive ISC mode bits 7=engine not running/crank, 6=fixed/adjust mode ($55.7), 5=idle feedback, 4=off-idle open loop (e485); bit3 = duty at min clamp or zero request, bit2 = duty at max clamp (anti-windup)	confirmed
+0075	label	ISC_LOAD_INPUTS_PREV_75	Previous-state snapshot of ISC load inputs for edge detection: b7=$7A.7 b6=$53.5 b5=$57.1 b4=$53.4 b3=$53.1 b2=$53.6 b1=$53.7 b0=$58.6	confirmed
+0076	label	ISC_STATUS_FLAGS_76	bit0 = ISC learn-ready (e5d7), bit1 = rpm near/below target in idle (dcaa)	confirmed
+0077	label	ISC_STATUS_FLAGS_77	bit7/bit1 = previous $58.7, bit6 = idle rpm stable (mean error < CAL 8A5F), bit5 = idle feedback active, bit4 = feedback permitted, bit3 = load-change event, bit2 = previous $57.2, bit0 = previous $57.5	confirmed
+0078	label	EGR_FLAGS_78	.0 servo direction open (vacuum), .2 force closed, .5 position out of range once, .6 position sensor fault, .7 valve stuck suspicion	strong
+0079	label	PURGE_FLAGS_79	.0 purge enabled, .1 O2 correction outside window (increase reduction)	strong
+007a	label	STATE_FLAGS_7A	.0 sensors OK & warm (PB5 logic), .1 injection inhibit/cut active, .3 prev $4F.4, .4 prev long-idle $57.7, .5 prev tip-in state, .6 prev A/C allowed, .7 A/C allowed (no cut active and A/C requested)	strong
+007b	label	FAN_FLAGS_7B	.0 fan1 request, .1 fan1 request edge, .2 fan2 request, .3 fan2 edge, .4 fan3 request, .5 fan3 edge	confirmed
+007c	label	DTC_FLAGS_ENGINE_7C	Was INJ_FULL_DISPATCH_ON_REF_PHASE_MODE; confirmed faults: bit7 airflow meter low, bit6/bit2 TIC2 edges without TIC1 (bypass/normal mode), bit4 mux X1 out of range, bit3 crank signal timeout / RENAME proposal for INJ_FULL_DISPATCH_ON_REF_PHASE_MODE: .04 crank signal missing (fallback active) .08 cam sync lost/timeout .10 ADC mux 0x20 out of range .40 crank signal missing or aux pulse check failed .80 airflow meter signal low (<0x29); downstream injection mode decisions read these / bit3 = phase (cylinder) sync timeout -> simultaneous injection of all 6 once per cycle; bits2/6 crank/cam signal faults (with bit3 => no injection); bit4 ADC A5 fault; bit7 another fault. Was INJ_FULL_DISPATCH_ON_REF_PHASE_MODE (only bit3 is that) / Current fault flags (rename of INJ_FULL_DISPATCH_ON_REF_PHASE_MODE: bits map to Mazda codes via F7A6): .0 actuator-test baseline fault, .1 code 01 ignition, .2 code 04, .3 code 03 (G), .4 code 05 knock, .6 code 02 (Ne), .7 code 08 airflow	strong
+007d	label	DIAG_FAULT_PENDING_7D	First-detection flags for 7C (bit7 AFM, bit4 mux X1)	confirmed
+007e	label	DTC_FLAGS_SENSOR_7E	Confirmed (2x) range faults: bit0 coolant, bit1 IAT, bit2 TPS, bit3 baro, bit5 fan temperature sensor / Confirmed sensor range faults (7F = first detection): .01 coolant .02 IAT .04 TPS .08 baro (mux 0x40) .20 mux 0xA0 temp sensor / Current sensor fault flags: .0 code 09 ECT, .1 code 10 IAT, .2 code 12 TPS, .3 code 14 BARO, .4 code 16 EGR position/servo (set in EF1D), .5 code 69 fan thermo sensor	strong
+007f	label	SENSOR_FAULT_PENDING_7F	Current out-of-range flags, same bit layout as 7E	strong
+0080	label	DTC_ACTTEST_80	Actuator test fault flags: .0 code 25 PRC, .1 26 purge, .2 28 EGR vacuum, .3 29 EGR vent, .4 34 IAC, .6 67 fan relay (not retained)	strong
+0081	label	DTC_ACTTEST_81	Actuator test fault flags: .1 code 41 VRIS1, .2 code 46 VRIS2	strong
+0082	label	DTC_FLAGS_O2_82	.08 O2 A not switching .04 O2 A never activated .02 O2 B not switching .01 O2 B never activated (read by f56f/f5ba diag, written f96b) / O2 fault flags: .0 code 15, .1 code 17, .2 code 23, .3 code 24	strong
+0083	label	DIAG_LAMP_FLAGS_83	.5 prev engine running ($43.4), .6 prev TEN state ($55.7), .7 monitor lamp on (normal mode)	confirmed
+0085	label	TCNT_SLICE_LAST_85	Last TCNT high nibble; main loop time slice runs when it changes (8.192 ms)	confirmed
+0086	label	SCHED_TICK_COUNTER_86	Slot dispatcher counter, incremented every 8.192 ms	confirmed
+0087	label	RTI_TICK_COUNTER_87	RTI tick counter (4.096 ms)	confirmed
+0088	label	RTI_2S_COUNTER_88	Counts odd RTI ticks 0..243 for the 2 s flag 3C.1	confirmed
+0089	label	LOOP_TIME_TCNT_LAST_89	TCNT high byte at last slice for loop-time measurement	confirmed
+008a	label	LOOP_TIME_ACCU_8A	Accumulated slice durations (TCNT high byte units = 512 us)	confirmed
+008c	label	LOOP_TIME_COUNT_8C	Slice counter 0..7 for loop-time measurement	confirmed
+008d	label	LOOP_TIME_SUM8_8D	Duration of last 8 slices (512 us units); no reader found (diagnostic)	confirmed
+008f	label	MAIN_LOOP_ALIVE_CNT_8F	Was LOOP_TEMP_8F; cleared every main loop, incremented in ADC scan; >=12 stops external watchdog kicks	confirmed
+0090	label	ADC_MUX_SELECT_VALUE_90	Current TC4051 select value (00..E0)	confirmed
+0092	label	ADC0_AFM_RAW_92	ADC ch0 16-bit left-justified: airflow meter signal (-> CALC_AIRFLOW_FROM_AFM)	strong
+0094	label	ADC1_TPS_RAW_94	ADC ch1: throttle position sensor (idle learn, delta for transients, default 0xBE ~0.93 V)	strong
+0096	label	ADC2_SWITCH_RAW_96	ADC ch2: used only as digital input (bit7) for variant coding (aeb7) and switch at adde when VARIANT_CONFIG_5D bit0/1 set	working
+0098	label	ADC3_RAW_98	ADC ch3: 8-bit high byte used by efb5/ede5 closed loop driving PWM ch1 (range 0A..F3, fault 78.5/78.6); sensor unidentified	working
+009a	label	ADC4_RAW_9A	ADC ch4: stored but no reader found	unknown
+009c	label	ADC5_O2_SENSOR_2_RAW_9C	ADC ch5: second O2 sensor (used if VARIANT_CONFIG_5D.6), x4 gain to 0112, thresholds 0.45/0.55 V	strong
+009e	label	ADC6_O2_SENSOR_1_RAW_9E	ADC ch6: O2 sensor 1, x4 gain (0-1.25 V) to 0111, thresholds 0x5C (0.45 V) / 0x71 (0.55 V) -> 61.6/61.7	strong
+00a2	label	ADC_MUX_INDEX_A2	Mux position index 0..7	confirmed
+00a3	label	ADC_MUX_X0_RAW_A3	Mux X0 result; no direct reader found	unknown
+00a5	label	ADC_MUX_X1_RAW_A5	Mux X1 result, only plausibility-checked 0x40..0xC0 (reference/bias voltage candidate)	working
+00a7	label	ADC_MUX_X2_BARO_RAW_A7	Mux X2: barometric pressure sensor (valid 0x4D..0xE6)	strong
+00a9	label	ADC_MUX_X3_X7_BATT_RAW_A9	Mux X3 and X7 (same buffer) plus extra sample when stopped: battery voltage	strong
+00ab	label	ADC_MUX_X4_COOLANT_RAW_AB	Mux X4: engine coolant temperature NTC (valid 07..F8)	strong
+00ad	label	ADC_MUX_X5_FANTEMP_RAW_AD	Mux X5: second temperature sensor used for fan control (valid 3B..F8 when engine warm)	working
+00af	label	ADC_MUX_X6_IAT_RAW_AF	Mux X6: intake air temperature NTC (valid 07..F8)	strong
+00b1	label	COOLANT_TEMP_B1	Was ENGINE_LOAD_INDEX_B1; NTC-linearised coolant temperature (0 cold .. FF hot), default from raw 4C; 25 consumers incl. after-start map 833C (with B4), fan logic / RENAMED from ENGINE_LOAD_INDEX_B1: coolant temperature code from ADC mux ch 0x80 via NTC table 9E22 (same table as IAT B5), fail-safe 0x4C, sensor fault 7E.01; axis of 8-pt warm-up tables (STEP32) and of LIB_INTERP1D_U16_BY_LOAD_B1; higher value = hotter / Coolant temperature index (ADC AB via thermistor table 9E22, 0 cold..FF hot, fault default 0x4C); used for start count, cranking PW, warm-up/after-start tables. Was ENGINE_LOAD_INDEX_B1 (wrong: thermistor curve, cold=more fuel) / Rename suggestion for ENGINE_LOAD_INDEX_B1: ADC mux 0x80 through thermistor table 9E22 (fault default 0x4C, flag 7E.0), drives coolant threshold bits 48/49/4A and cold-start spark advance; higher = hotter / Coolant temperature (rename of ENGINE_LOAD_INDEX_B1: from ADC $AB via thermistor table 9E22, fault -> $7E.0 = code 09 ECT, default 0x4C; higher = hotter)	strong
+00b2	label	FAN_TEMP_SENSOR_RAW10_B2	10-bit mux X5 value (fault => 0x0040), thresholds 80F7..80FC -> 4B fan bits, also c270 / 10-bit ADC value of mux ch 0xA0 (range check 0x3B..0xF8, upper limit 0xFF when coolant <0xA0, fault 7E.20); low value = hot NTC; used for hot-restart logic (c270) and flags 4B; probably fuel temperature	working
+00b4	label	COOLANT_TEMP_AT_START_B4	COOLANT_TEMP_B1 tracked while engine stopped, frozen when running / Copy of B1 latched while in START mode	strong
+00b5	label	INTAKE_AIR_TEMP_B5	NTC-linearised intake air temperature (default raw 79) / Intake air temperature code from ADC mux ch 0xC0 via NTC table 9E22, fail-safe 0x79, fault 7E.02; drives air density factor table 8E33 (0x80 at B5=0x60) in 9cfb / Second thermistor (ADC AF, same table 9E22, fault default 0x79); used in density factor CD and after-start enrichment / Second thermistor input via table 9E22 (fault default 0x79, flag 7E.1); used for hot-air spark retard 2C15 / Intake air temperature (ADC $AF via table 9E22, fault -> $7E.1 = code 10)	strong
+00b6	label	IAT_AT_START_B6	IAT_B5 tracked while engine stopped, frozen when running	strong
+00b7	label	BARO_PRESSURE_B7	Barometric pressure 8-bit (default 0xCD = sea level, also when 5E bit1/bit3 or SPECIAL_MODE=5A) / Barometric/atmospheric pressure code from ADC mux ch 0x40 (valid 0x4D..0xE6, default 0xCD, forced 0xCD for variants 5E.02/5E.08); drives density factor table 8E43 (0x80 at 0xCD) / Barometric pressure (ADC $A7, fault -> $7E.3 = code 14, default 0xCD)	strong
+00b8	label	BATTERY_VOLTAGE_B8	Battery voltage 8-bit (mux X3/X7), -> injector dead time 82A2 (INJ_DELAY_OFFSET_128) and 8E53 limit / ADC mux channel 0x60 high byte; injector dead-time axis (dead time falls monotonically from FF to 1A), sampled every RTI during cranking. Was ADC_MUX_60_OR_E0_HIGHBYTE_B8 / ADC mux 0x60/E0 high byte; axis of dwell table 8E53 (dwell falls with voltage)	strong
+00b9	label	AFM_RAW10_B9	AFM ADC 10-bit clamped to CAL 8055 (0x333)	strong
+00bb	label	AIRFLOW_RATE_BB	Linearised air flow rate from AFM (or rpm-based limp-home value) / Linearised air-flow-meter value from ADC_RESULT_BUF_0 (9ad7, 16-bit table 9AF5), scaled by engine variant factor; 12-bit used range / Linearized airflow (written 9B6A via LIB_INTERP1D_U16 table 9AF5); BB*E9 gives load; averaged for O2 learning	strong
+00bd	label	ENGINE_LOAD_BD	Corrected air charge per 120 deg (density-corrected, limited) = main engine load / Air charge per intake: airflow*period (00BF) filtered (C1/C3), limited by rpm max table (C9) and multiplied by density factor CD; >>5 = load8 used for flags 4C/4D / Filtered load / air quantity per intake x density factor CD (9c2e); base of INJ_PW_BASE_134 / Engine load (airflow per rev, limited/filtered at 9CA8); Y axis of spark maps (BD-0x200, BD-0x300)	strong
+00bf	label	AIR_CHARGE_RAW_BF	Airflow x period x variant factor = raw air charge per 120 deg	strong
+00c1	label	AIR_CHARGE_FILT_A_C1	AIR_CHARGE_RAW_BF filtered, coefficient TBL 8194 vs rpm	strong
+00c3	label	AIR_CHARGE_FILT_B_C3	AIR_CHARGE_RAW_BF filtered, coefficient TBL 81A2/81B0 vs rpm	strong
+00c5	label	ENGINE_LOAD_SLOW_C5	Slow-filtered ENGINE_LOAD_BD (CAL 8061)	strong
+00c7	label	LOAD_RISE_RATE_C7	(BD - C5) x 8 when positive (acceleration) / Positive rate of BASE_LOAD_BD (BD - filtered C5)<<3, accel enrichment input / (BD - filtered BD) <<3 from 9CD5, tip-in detector used by D3A9	strong
+00c8	label	LOAD_FALL_RATE_C8	(C5 - BD) x 8 when positive (deceleration) / Negative rate of BASE_LOAD_BD, decel enleanment input	strong
+00c9	label	LOAD_LIMIT_C9	Max air charge vs rpm (TBL 815C)	strong
+00cb	label	IAT_DENSITY_FACTOR_CB	TBL 8E33[IAT], 0x80 = 1.0	strong
+00cc	label	BARO_CORR_FACTOR_CC	TBL 8E43[BARO], 0x80 = 1.0 / Factor (0x80=1.0, via LIB_MUL_X_BY_FACTOR) from ADC B7 table 8E43; squared on cranking PW (possibly barometric correction)	strong
+00cd	label	AIR_DENSITY_CORR_CD	Combined IAT x baro correction, 0x80 = 1.0	strong
+00ce	label	TPS_RAW10_CE	TPS 10-bit (prev in D0) / Throttle position 10-bit (ADC_RESULT_BUF_1>>6, 0xFF<<2 on fault 7E.04); previous in 00D0	strong
+00d0	label	TPS_RAW10_PREV_D0	Previous TPS 10-bit sample (8 ms earlier)	strong
+00d2	label	TPS_8BIT_D2	TPS 8-bit (prev in D3) / Throttle position 8-bit (ADC_RESULT_BUF_1 10-bit >>2), previous in D3	strong
+00d3	label	TPS_8BIT_PREV_D3	Previous TPS 8-bit	strong
+00d4	label	TPS_DELTA_D4	TPS change per 8 ms, 0x80 offset (prev in D5)	strong
+00d5	label	TPS_DELTA_PREV_D5	Previous TPS_DELTA_D4	strong
+00d6	label	TPS_CLOSED_LEARNED_8BIT_D6	KAM 0x0003 / 4 for comparison with TPS_8BIT_D2 / Learned throttle-closed position (RAM 0003, 10-bit counts) /4 for comparison with TPS_8BIT_D2	strong
+00d7	label	IDLE_TPS_AVG_MIN_D7	Minimum of averaged idle TPS samples	strong
+00d8	label	IDLE_TPS_SUM_D8	Accumulator of TPS samples for idle learning	strong
+00da	label	IDLE_TPS_SAMPLE_CNT_DA	Remaining samples (2^CAL 803C)	strong
+00db	label	IDLE_TPS_STEP_DIR_DB	0x7F/0x81/0x80 step direction for KAM 0x0005	working
+00dc	label	IDLE_SWITCH_DEBOUNCE_DC	Debounce counter for idle switch (LIB_STEP_LIMIT, CAL 8034/8035)	working
+00dd	label	CRANK_EVENT_TIMEOUT_DD	131 ms counter since last TIC1 period update; > CAL 8E19 = engine stopped	confirmed
+00de	label	ENGINE_SPEED_DE	Engine speed = 20480000/E9 = rpm x 1.024 (512 = 500 rpm); 0 when stopped / Engine speed, 16 bit, written by CALC_ENGINE_SPEED_SCALE_FROM_PERIOD_A09E (DE = ~20480000/ENGINE_PERIOD_CURRENT_E9 via hidden LSRD;STD $DE tail at a0d6); LSB ~0.977 rpm (1024 = 1000 rpm), cleared on stall; DE*8>>8 = 31.25 rpm/count / Engine speed word (cleared at stall), axis of rpm tables; DE>>5 compared to fuel-cut thresholds / Engine speed (rpm-like, 0x200..0x1C00 axis in GET_DE_NORMALIZED); compared with idle target 2CAA in idle spark control / 16-bit engine speed computed from period E9 (a09e..a0dc, STD $DE); idle target tables x8 give 640..1840 so 1 LSB = 1 rpm is likely / Engine speed, most likely 1 rpm/bit (map columns every 0x200, running flag $43.4 at >=0x200, idle targets x8 ~ 670..1840)	confirmed
+00e0	label	ENGINE_PHASE_0_11_E0	Crank phase 0..11 (60 deg steps over 720 deg), 0x0B = unsynchronised start value	strong
+00e1	label	CRANK_EDGE_TIMEOUT_E1	Main-loop tick counter since last crank (IC1) edge while starter active; cleared by every crank edge; limit CAL 8E13	confirmed
+00e2	label	ENGINE_SYNC_TIMEOUT_COUNTER_E2	Down-counter (init CAL 8E12) decremented by custom FFD2 interrupt; 0 => fault 7C.3 / Crank edges allowed without a valid cam edge (reload CAL 8E12 = 26); reaching 0 sets 7C.08 sync lost and clears 5A.08	confirmed
+00e3	label	CAM_EDGES_SINCE_CRANK_E3	TIC2 edges since reset (saturating); >= CAL 8E14 => fault 7C.2/7C.6 / Number of IC2 (cam) edges since the last IC1 (crank) edge, sat 0xFF; >= CAL 8E14 means crank signal missing	confirmed
+00e4	label	ENGINE_PHASE_PENDING_SYNC_E4	Candidate phase during sync search (0..11, 0x0B = idle); copied to ENGINE_PHASE_0_11_E0 when two cam transitions 6 edges apart confirm	confirmed
+00e5	label	START_BLANKING_E5	Loaded with CAL 8E15 at starter-on at standstill (a0ef), decremented in a449; blocks aux pulse plausibility counting	confirmed
+00e6	label	CAM_EDGES_AFTER_START_E6	Init CAL 8E18, decremented per TIC2 edge; 0 required before leaving bypass mode / Loaded with CAL 8E18 (3) at start, decremented per cam edge; must be 0 before PORT_1002.7 can be released (a0ef)	confirmed
+00e7	label	CRANK_EDGE_WINDOW_E7	Crank edge counter for the aux pulse plausibility window (length CAL 8E16 = 18 edges)	confirmed
+00e8	label	AUX_PULSE_COUNT_E8	Pulses counted by FFD2 handler while PORT_1002.7 asserted; compared with CAL 8E17 at end of window -> 6E.08 ok / 6E.04 fault	confirmed
+00e9	label	ENGINE_PERIOD_CURRENT_E9	Time between A events = 120 deg crank, 1 us units (2 x 2 us ticks); FFFF = stopped	strong
+00eb	label	ENGINE_EVENT_A_PERIOD_RAW_EB	Raw A-event period (1 us), before averaging	confirmed
+00ed	label	ENGINE_PERIOD_PREVIOUS_ED	Previous ENGINE_PERIOD_CURRENT_E9	confirmed
+00ef	label	ENGINE_EVENT_B_PERIOD_FILTERED_EF	B-event period, averaged with previous at >=2000 rpm	confirmed
+00f1	label	ENGINE_EVENT_B_PERIOD_RAW_F1	Raw B-event period (1 us)	confirmed
+00f3	label	ENGINE_CAPTURE_DELTA_CORRECTED_F3	TIC1 + (TCNT - 2 - MCU_CUSTOM_CAPTURE_52): latency-corrected edge time	strong
+00f9	label	PREDICTED_ENGINE_PERIOD_F9	Engine period E9 corrected for acceleration (d424); base for spark delay and dwell scheduling	strong
+00fb	label	FUEL_CUT_RPM_FB	CORRECTION_OR_OFFSET_FB renamed: decel fuel-cut rpm threshold (31.25 rpm/count) by coolant, TBL 81BE/81C6; bafc: rpm >= value -> 68.02	strong
+00fc	label	FUEL_CUT_RPM_ALT1_FC	Decel fuel-cut rpm by coolant TBL 81CE, used by bafc when 53.01 and 58.80	strong
+00fd	label	FUEL_CUT_RPM_ALT2_FD	Decel fuel-cut rpm by coolant TBL 81D6, used by bafc when 58.08 and 58.40	strong
+00fe	label	FUEL_CUT_RPM_MIN_FE	max(FUEL_CUT_RPM_FB, CAL 8064 0x43=2094 rpm), used by bafc when 53.08 clear and (58.40 clear or 6B.80)	strong
+00ff	label	REV_LIMIT_RPM_FF	Over-rev fuel-cut rpm (31.25 rpm/count): 0xF0=7500 warm, 0xB0=5500 cold or coolant sensor fault	strong
+0100	label	LOAD_THR_RPM_0100	Load threshold over rpm (TBL 8140) for flag 4C.01	confirmed
+0101	label	LOAD_THR_RPM_0101	Load threshold over rpm (TBL 816A) for flag 4C.10	confirmed
+0102	label	LOAD_THR_RPM_0102	Load threshold over rpm (TBL 814E) for flag 4C.04	confirmed
+0103	label	LOAD_THR_RPM_0103	Load threshold over rpm (TBL 8178) for flag 4D.01	confirmed
+0104	label	TPS_WOT_THR_RPM_0104	Throttle opening threshold over rpm (TBL 8186) for flag 4F.01 (WOT)	confirmed
+0105	label	ENGINE_STOP_DELAY_0105	Reloaded with CAL 8063 while rpm >= CAL 806D (312 rpm), counts down otherwise; flag 42.02 can only clear when 0	strong
+0106	label	IDLE_TIMER_0106	Reloaded with CAL 805B (0x2A) while not idle, decremented by ae8a; 0 and idle -> 57.80	strong
+0107	label	IDLE_TIMER_0107	Reloaded with CAL 805C (0x0A) while not idle; 0 and idle -> 57.40	strong
+0108	label	IDLE_TIMER_0108	Reloaded with CAL 805D (0x01) while not idle; 0 and idle -> 58.02	strong
+0109	label	PB6_OFF_DELAY_0109	Reloaded with CAL 805E while SWITCH_INPUTS_55.40 set, counts down otherwise; 57.08 = input or delay running	strong
+010a	label	VSS_PULSES_3WIN_10A	Sum of VSS pulses over last 3 windows of 5 TOF (~1.97 s); vehicle speed / VSS rising edges in the last 3 windows of 4 timer overflows (~393 ms); proportional to vehicle speed	strong
+010b	label	VSS_LAST_CAPTURE_010B	TIC3 time of last accepted VSS edge (glitch filter reference)	confirmed
+010d	label	VSS_EDGE_COUNT_10D	VSS pulses in current 655 ms window (TIC3) / Rising VSS edges counted in current window (af38), moved to 010F/0110 history by af09	confirmed
+010e	label	VSS_WINDOW_TOF_COUNT_010E	Timer-overflow counter 0..4 defining the VSS counting window	confirmed
+0111	label	O2_SENSOR_1_8BIT_111	ADC6 x4 (0..1.25 V), saturating / O2 sensor A voltage 8-bit (ADC_RESULT_BUF_6, 4.9 mV/count, sat 1.25 V)	strong
+0112	label	O2_SENSOR_2_8BIT_112	ADC5 (or ADC6 if single sensor) x4 / O2 sensor B voltage 8-bit (ADC_RESULT_BUF_5 if 5D.40 else BUF_6)	strong
+0113	label	O2_B_DELAY_INTEGRATOR_0113	Signed rich/lean delay integrator for O2 sensor B (LIB_STEP_LIMIT)	strong
+0114	label	O2_A_DELAY_INTEGRATOR_0114	Signed rich/lean delay integrator for O2 sensor A (LIB_STEP_LIMIT)	strong
+0115	label	O2_B_WINDOW_TIMER_0115	O2 B activity window timer (reload CAL 8051)	strong
+0116	label	O2_A_WINDOW_TIMER_0116	O2 A activity window timer (reload CAL 8051)	strong
+0117	label	O2_B_ACTIVITY_COUNT_0117	Windows left without rich+lean excursion for O2 B (reload CAL 8052); 0 -> 5F.20 not switching	strong
+0118	label	O2_A_ACTIVITY_COUNT_0118	Windows left without rich+lean excursion for O2 A (reload CAL 8052); 0 -> 61.20 not switching	strong
+0119	label	O2_B_RICH_INTEGRAL_0119	Sum of O2 B excess above 0x71 in current window	confirmed
+011b	label	O2_B_LEAN_INTEGRAL_011B	Sum of O2 B deficit below 0x71 in current window	confirmed
+011d	label	O2_A_RICH_INTEGRAL_011D	Sum of O2 A excess above 0x71 in current window	confirmed
+011f	label	O2_A_LEAN_INTEGRAL_011F	Sum of O2 A deficit below 0x71 in current window	confirmed
+0121	label	O2_B_ACTIVATION_TIMER_0121	O2 B activation timeout (CAL 804F / 8050), expiry with 60.04 -> fault 82.01	strong
+0122	label	O2_2_ACTIVATION_TIMER_122	O2 A activation timeout (CAL 804F / 8050), expiry with 62.04 -> fault 82.04 / Bank-2 O2 sensor check timer (B257/B2EC, 8050/804F); with 62.2 forces ramp of 0x158 by 81FD up to 820F	strong
+0123	label	O2_TEST_ENABLE_DELAY_0123	Delay (CAL 8053) until O2 response test conditions are considered stable	working
+0124	label	O2_B_RESPONSE_TIMER_0124	O2 B response test window (CAL 8054); also read by ed8a	working
+0125	label	O2_A_RESPONSE_TIMER_0125	O2 A response test window (CAL 8054); also read by ed8a	working
+0126	label	INJ_PW_CRANK_HALF_126	Cranking pulse width / 2 (ticks): from TBL_CRANK_PW_BY_ECT_824E * f(CC)^2 (*0.59 after 018B expired); applied as 2*0126 + dead time. Was INJ_DELAY_BASE_126	confirmed
+0128	label	INJ_DEAD_TIME_128	Injector dead time (ticks) from battery voltage table 82A2, added to every pulse. Was INJ_DELAY_OFFSET_128	confirmed
+012a	label	INJ_PW_FINAL_ACE_12A	FINAL injector pulse width (ticks, incl. dead time) for channels A/C/E (HC11 TOC4/TOC3/TOC2, IC700) in sequential mode. Was INJ_DELAY_GROUP_EVEN_12A (it is a width, not a delay)	confirmed
+012c	label	INJ_PW_FINAL_BDF_12C	FINAL injector pulse width (ticks, incl. dead time) for channels B/D/F (PTM T1/T2/T3, IC701) in sequential mode. Was INJ_DELAY_GROUP_ODD_12C	confirmed
+012e	label	INJ_PW_EFF_ACE_12E	Effective pulse width A/C/E before dead time (INJ_PW_BASE_134*FUEL_CORR_TOTAL_ACE_138/4096)	confirmed
+0130	label	INJ_PW_EFF_BDF_130	Effective pulse width B/D/F before dead time (INJ_PW_BASE_134*FUEL_CORR_TOTAL_BDF_136/4096)	confirmed
+0132	label	ENGINE_PERIOD_X3_MINUS_500_132	3 x E9 - CAL 81DF(500) = us per crank revolution minus 500 us / 3*ENGINE_PERIOD_CURRENT_E9 - CAL 81DF(500): upper limit of the final pulse width (max injection time)	confirmed
+0134	label	INJ_PW_BASE_134	Base pulse width = BASE_LOAD_BD * variant factor * CAL 81DE factor	confirmed
+0136	label	FUEL_CORR_TOTAL_BDF_136	Total multiplicative fuel correction bank B/D/F, 0x1000 = 1.0 (c143)	confirmed
+0138	label	FUEL_CORR_TOTAL_ACE_138	Total multiplicative fuel correction bank A/C/E, 0x1000 = 1.0 (c143)	confirmed
+013a	label	WARMUP_ENRICH_13A	Warm-up enrichment term (units 1/128) from load table x 013C, limited by 2*013D. Was OFSSET_BASE_013A	strong
+013c	label	WARMUP_ENRICH_013C	2D map 833C [ECT][start ECT] gain for warm-up enrichment / Output of 2D map 833C (coolant B1 x B4) from C203 (warm-up enrichment candidate); closed loop allowed when <= 8209	strong
+013d	label	WARMUP_ENRICH_LIMIT_13D	2D map 837E [ECT][start ECT] limit for warm-up enrichment	strong
+013f	label	AFTERSTART_ENRICH_13F	After-start enrichment (1/4096 units), set in start mode by ECT (or IAT), decays by start-ECT rate	strong
+0145	label	ACCEL_ENRICH_145	Acceleration enrichment (1/128 units) from positive load rate C7. Was OFSSET_A_0145	strong
+0146	label	ACCEL_ENRICH_COLD_GAIN_146	Extra accel-enrichment gain set by ECT at start, decays by CAL 81FA	strong
+0148	label	DECEL_ENLEAN_148	Deceleration enleanment (subtracted *32) from negative load rate C8. Was INDEX_TIMES_32_0148	strong
+014b	label	RPM_ENRICH_14B	RPM dependent enrichment (net of warm-up) in FUEL_MODE 0x20. Was OFFSET_B_014B	working
+014c	label	LOAD_SWITCH_ENRICH_14C	Decaying enrichment step when 7A.7 or 53.5 switches on (likely electrical/A-C load)	working
+014e	label	LOAD_SWITCH_STATE_14E	bit0=7A.7, bit1=53.5 snapshot for edge detection (c3d8)	confirmed
+014f	label	EVENT_ENRICH_14F	Decaying enrichment started on rising edge of 58.6 (TBL 82E7 by ECT)	working
+0151	label	BANK_TRIM_ACE_151	Bank A/C/E mixture trim, 0x20 neutral (open-loop RPM table 8314 or map 83C0)	strong
+0152	label	BANK_TRIM_BDF_152	Bank B/D/F mixture trim, 0x20 neutral (open-loop RPM table 8322 or map 83C0). Was OFFSET_C_0152	strong
+0154	label	O2_FB_CORR_BANK_BDF_154	Closed-loop (O2) feedback correction for bank B/D/F, 0x400 = 1.0 (c52b) / Bank-1 O2 closed-loop integrator (0x400 neutral, 16 bit) added in injector pulse calc C143 and monitored at F6B1; written C52B/C9F2, init B45B	strong
+0156	label	O2_FB_SAVED_BANK_BDF_156	Clamped stored copy of 0154 (c4e2), restart value in c52b / Bank-1 integrator snapshot clamped 8215..8213 taken off-idle by C4E2	strong
+0158	label	O2_FB_CORR_BANK_ACE_158	Closed-loop (O2) feedback correction for bank A/C/E, 0x400 = 1.0 (c630) / Bank-2 O2 closed-loop integrator (0x400 neutral) used in C1CD for second injector bank; written by UPDATE_O2_FEEDBACK_BANK2_158 and APPLY_O2_ADAPTIVE_BANK2_15D	strong
+015a	label	O2_FB_SAVED_BANK_ACE_15A	Clamped stored copy of 0158 (c4e2) / Bank-2 integrator snapshot (clamp 8215..8213) restored after idle via 0x191	strong
+015c	label	O2_LEARN_CORR_BANK_BDF_15C	Learned correction bank B/D/F (0x80 neutral, x8 in 1/4096), written c9f2/INIT_03 / Bank-1 learned additive pulse correction (0x80 neutral) from KAM 0x07 scaled by airflow, added in C16B	strong
+015d	label	O2_LEARN_CORR_BANK_ACE_15D	Learned correction bank A/C/E (0x80 neutral), written ca6e/INIT_03 / Bank-2 learned additive pulse correction (0x80 neutral), added in C1BD	strong
+015e	label	O2_LEARN_SUM_FB_BANK1_15E	Learning sum of integrator 0x154>>3 (bank 1)	strong
+0160	label	O2_LEARN_SUM_FB_BANK2_160	Learning sum of integrator 0x158>>3 (bank 2)	strong
+0162	label	O2_LEARN_SUM_AIRFLOW_BANK1_162	Learning sum of airflow BB>>4 (bank 1)	strong
+0164	label	O2_LEARN_SUM_AIRFLOW_BANK2_164	Learning sum of airflow BB>>4 (bank 2)	strong
+0166	label	O2_LEARN_DELTA_BANK1_166	Signed change of learned value at last learn (bank 1), moved out of integrator by C9F2	strong
+0167	label	O2_LEARN_DELTA_BANK2_167	Signed change of learned value at last learn (bank 2)	strong
+0168	label	O2_LEARN_DELAY_COUNTER_168	Learning start delay (reload 821B, init B472); learning samples only when 0	strong
+0169	label	O2_LEARN_SAMPLE_COUNTER_BANK1_169	Remaining samples (821C) in current bank-1 averaging window	strong
+016a	label	O2_LEARN_SAMPLE_COUNTER_BANK2_16A	Remaining samples (821C) in current bank-2 averaging window	strong
+016b	label	INJ_START_EVENT_COUNT_16B	Number of remaining start-mode injection events, loaded from TBL 825E by ECT while in START, decremented per dispatch. Was INJ_PHASE_COUNT_16B	confirmed
+016c	label	INJ_TIMING_PHASE_RUN_16C	Running injection reference phase (0..11) chosen by ba72	confirmed
+016d	label	INJ_TIMING_PHASE_START_16D	Start/unsynchronised injection reference phase = CAL 824A	confirmed
+016e	label	INJ_REFERENCE_PHASE_16E	Active reference phase; channel A fires at E0 == 016E, B two steps later ... F ten steps later	confirmed
+016f	label	INJ_CURRENT_REL_PHASE_16F	Last dispatched relative phase (catch-up pointer)	confirmed
+0170	label	INJ_TARGET_REL_PHASE_170	(ENGINE_PHASE_0_11_E0 - 016E) mod 12	confirmed
+0171	label	INJ_SPLIT_DELAY_A_171	Channel A crank-split RTI delay counter (also 0174 B, 0177 C, 017A D, 017D E, 0180 F)	confirmed
+0172	label	INJ_SPLIT_REMAIN_A_172	Channel A crank-split remaining half-width word (also 0175 B, 0178 C, 017B D, 017E E, 0181 F)	confirmed
+0183	label	NEXT_TOC4_TIME_183	Scheduled end time (TCNT) of channel A pulse	confirmed
+0185	label	NEXT_TOC3_TIME_185	Scheduled end time (TCNT) of channel C pulse	confirmed
+0187	label	NEXT_TOC2_TIME_187	Scheduled end time (TCNT) of channel E pulse	confirmed
+0189	label	POSTSTART_DELAY_189	Post-start delay counter (CAL 8240) blocking decel fuel cut and some modes	strong
+018a	label	FUEL_STATE_DELAY_18A	Delay counter (CAL 81EC) for FUEL_MODE 0x20/0x40 decision	working
+018b	label	CRANK_PW_FULL_COUNTER_18B	Start-event counter (CAL 823E=12); while nonzero full cranking pulse, afterwards reduced by CAL 823F. Was INJ_TRANSIENT_MODE_COUNTER_18B	strong
+018c	label	INJ_ODD_GROUP_INHIBIT_18C	Bank B/D/F injection-cut timer (CAL 8244) while 69 bit3	confirmed
+018d	label	INJ_EVEN_GROUP_INHIBIT_18D	Bank A/C/E injection-cut timer (CAL 8245) while 69 bit5	confirmed
+0190	label	DECELCUT_DELAY_190	Delay (CAL 81ED) blocking decel fuel cut after 58.6 rises at high rpm	working
+0191	label	O2_FB_RESTORE_TIMER_191	Timer set by C7F4 (8211) at closed throttle, decremented BD72; while >0 after throttle opens integrators start from saved 0x156/0x15A+8212	working
+0192	label	ASYNC_INJ_PW_FCUT_RECOVER_192	Async all-injector pulse base (x32 ticks) used on 57.7 falling edge in decel fuel cut. Was TIMED_OUTPUT_DELAY_BASE_192	strong
+0196	label	ASYNC_ACCEL_INJ_INTERVAL_196	Holdoff reload for async accel injection (TBL 8294 by rpm)	strong
+0197	label	ASYNC_ACCEL_INJ_WINDOW_197	Window counter (CAL 8232) during which async accel pulses are allowed	strong
+0198	label	ASYNC_ACCEL_INJ_HOLDOFF_198	Holdoff counter between async accel injection windows	strong
+0199	label	START_PRIME_PW_199	Start prime pulse base (x64 ticks) from TBL 8266 by ECT	strong
+019a	label	START_PRIME_DELAY_19A	Delay counter (CAL 8238) after 55.0 rising edge before start prime pulse	strong
+019b	label	OUTPUT_INHIBIT_COUNTER_19B	Timer reloaded with CAL 8235 on falling edge of 58.7; nonzero inhibits async pulses/accel enrichment (with 49 bits)	confirmed
+019c	label	FUEL_CUT_RPM_HI_19C	Decel fuel-cut rpm threshold in (ENGINE_SPEED_DE>>5) units	strong
+019d	label	FUEL_CUT_RPM_LO_19D	019C minus hysteresis (CAL 8065..8067)	strong
+019e	label	AFTER_START_TIMER_019E	Reloaded with CAL 8E1A while starter 55.01 active, then counts down (aea6)	strong
+1000	label	HC11_PORTA_1000	PA0 = IC3 vehicle speed sensor, PA1 = IC2 cam (G) signal level, PA2 = IC1 crank (Ne) signal level, PA7 checked in TIC1 ISR	strong
+1002	label	MCU_PORT_1002	Custom-chip data port (DDR at 1003=FE): bit7 ignition bypass/mode output candidate, bit1 = rpm<500 output, bits4/5 fan relay outputs (f3e4/f489); init 0xAE / MCU register 1002 bit7 written as output: asserted at start / on sync error / crank faults, released when synchronised, aux pulses verified and >=3 cam edges; bit1 = rpm<500 output (a0ef); physical function unknown (ignition bypass/backup candidate) / Output port of custom MCU (init 0xAE): bit4 fan2 relay (active high, DTC 67), bit5 fan1 relay (active low), bit6 fan3 relay (active high), bits2/3 spare outputs forced high (off), bits1/7 written elsewhere (a0f6/a13c)	strong
+1003	label	MCU_PORT_1002_DDR_1003	Direction register for 1002 (0xFE: bit0 input)	working
+100d	label	MCU_OC1D_100D	Bit7 = level driven on PA7 at TOC1 match (0 = dwell on, 1 = spark/off)	strong
+1016	label	MCU_TOC1_1016	Ignition: TOC1 schedules dwell start (OC1D7=0, PA7 low) and spark (OC1D7=1, PA7 rising edge) / TOC1 compare drives PA7 = ignition IGT output (rising = spark edge set by d7f6, falling = dwell start set by d888)	strong
+1021	label	MCU_TCTL2_1021	TCTL2 input capture edge control: bits5:4 IC1 (crank), 3:2 IC2 (cam), 1:0 IC3 (VSS) toggled after each capture to capture both edges	confirmed
+1031	label	MCU_PORT_1031	Custom data port (DDR at 1032=02): bit1 output used by ignition code, bit3 input (diagnostic TEST candidate) / Port register of custom MCU; bit3 input = TEN diagnosis terminal (0 = grounded -> $55.7)	strong
+1032	label	MCU_PORT_1031_DDR_1032	Direction register for 1031 (0x02)	strong
+1033	label	MCU_PORT_1033_PWMPINS_MUXSEL	Custom data port: bits7..5 = TC4051 IC13 select A/B/C, bits0-2 outputs, bit4 input; init 0x0F / GPIO port of custom MCU (not ADR3): bits0..3 = PWM1..4 pins / GPIO when PWM disabled (b0 EGR vent, b1 EGR vacuum, b2 purge soft-PWM, b3 PWM34 monitor output), bits5..7 = external analog multiplexer select	strong
+1034	label	MCU_PORT_1033_DDR_1034	Direction register for 1033 (0xEF)	strong
+1050	label	MCU_CUSTOM_CAP_CTL_50_1050	Custom compare/gate control: bit3 enable, bit2 gate level at $1054 compare (knock window open/close)	working
+1054	label	MCU_CUSTOM_COMPARE_54_1054	Loaded with spark time at every spark edge, $1050 bit2 cleared when $1031 bit1 set; second ignition-related compare (IGF/tach?) / Custom compare time opening/closing the knock measurement window	working
+106e	label	MCU_PWDTY34_16_106E	16-bit PWM34 duty (period 0x4E20) driving the diagnosis monitor output ($1033 bit3): switch monitor / O2 monitor / lamp; NOT the IAC valve (IAC is OC5/PA3)	strong
+1073	label	KNOCK_COUNTER_CTRL_1073	P2-layout SCCR2 position; here bit1 read as knock pulse counter overflow and written 0x02 to re-arm (no SCI data use anywhere in firmware)	working
+1075	label	KNOCK_PULSE_COUNT_1075	P2-layout SCSR2 position; read as knock comparator pulse count of last window, cleared by writing 0	working
+2400	label	PIA_PORTA_DDRA	PIA port A inputs: PA0..PA3 switch inputs ($55), PA4 actuator-circuit monitor used by INIT_13 (0 with all tested outputs on, 1 when one is switched off), PA5..PA7 variant coding straps ($5E)	strong
+2401	label	PIA_PORTB_DDRB	Bit4 (PB4 -> IC5 SE123) read here as PRC solenoid latch, active low (written in F344, also raises idle target at EA63) / PIA port B outputs (active low via SE123): PB0 A/C relay (L), PB1 spare, PB2 VRIS1 (3J), PB3 VRIS2 provision (3I), PB4 PRC solenoid (3M), PB5 unidentified (IC800:7), PB6 input A/C switch, PB7 watchdog strobe	strong
+2800	label	IC3_INPUT_PORT	Switch inputs via IC500/IC6, XOR-normalised (bits2..7 inverted except variant cases) and debounced into MODE_FLAGS_53	confirmed
+2c00	label	SPARK_ADVANCE_TARGET_2C00	Calculated spark advance (raw counts, larger = earlier, 0x49 = reference event B) from CALC_SPARK_ADVANCE_TARGET_2C00	strong
+2c01	label	SPARK_ADVANCE_LIMITED_2C01	2C00 minus knock retard 2C05 (modes 2/8), limited to [8498, 2C0A] in D888 / Final spark advance after knock retard and min/max clamps (d888)	strong
+2c02	label	SPARK_ADVANCE_OUTPUT_2C02	Advance latched for the ignition ISR (=2C01, or 8E22 in fixed mode, or ADC_RESULT_BUF_1 if 2CF6=0xA5 test hook) / Advance used by spark scheduling (d4c6..); = 2C01, ADC $94 in factory test mode, or CAL 8E22 at start	strong
+2c04	label	SPARK_ADVANCE_BASE_2C04	Base advance (mode table + corrections) smoothed (old+new)/2	strong
+2c05	label	KNOCK_RETARD_2C05	Knock retard counts subtracted from 2C00 (written D9E8 in g5, cleared by 71.4) / Current knock retard subtracted from advance 2C00 in d888 (0..2C4F)	strong
+2c06	label	KNOCK_RETARD_PREV_2C06	Previous-cycle knock retard for increase detection (d9e8)	confirmed
+2c07	label	KNOCK_SEVERITY_SUM_2C07	16-bit sum of knock retard at significant knock events inside window 2C20; >= CAL 84A1 switches to low-octane map	strong
+2c09	label	SPARK_ADVANCE_MAX_CALC_2C09	Upper advance limit computed by CCEA	strong
+2c0a	label	SPARK_ADVANCE_MAX_2C0A	Copy of 2C09 used by D888 as upper clamp	strong
+2c0b	label	SPARK_CORR_COOLANT_2C0B	Coolant-temperature advance correction (0x2B neutral)	strong
+2c0c	label	SPARK_CORR_EGR_2C0C	Additive advance from maps 87EC/8872 when 2CC0-2CC3 > 8491 (EGR candidate)	working
+2c0d	label	SPARK_CORR_ALTREF_2C0D	Rpm-dependent correction (0x80 neutral) active only in 6E.0 mode	working
+2c0e	label	SPARK_RETARD_SHIFT_2C0E	Retard during 58.4 window (torque reduction), decays 84A6	working
+2c0f	label	SPARK_CORR_IDLE_SPEED_2C0F	Idle speed feedback advance correction (0x80 neutral)	strong
+2c10	label	SPARK_RETARD_FUELCUT_RECOVERY_2C10	Retard step after fuel cut ends, decays	working
+2c11	label	SPARK_RETARD_ACCEL_2C11	Acceleration (tip-in) retard from tables 8500..851E	strong
+2c12	label	SPARK_IDLE_BASE_2C12	Idle base advance from tables 84CC/84D9/84E6/84F3 vs rpm	strong
+2c13	label	SPARK_MAP_BASE_2C13	Main base advance from map 8644/8718	strong
+2c14	label	SPARK_CORR_AFTERSTART_2C14	After-start advance (84A7/84A8) while 2C1F>0	strong
+2c15	label	SPARK_RETARD_IAT_2C15	Intake-air-temperature retard (table 8583)	working
+2c16	label	SPARK_STEP_ADV_SW1_2C16	Advance step after switch 53.5 turned on	strong
+2c17	label	SPARK_STEP_RET_SW1_2C17	Retard step after switch 53.5 turned off	strong
+2c18	label	SPARK_STEP_ADV_SW2_2C18	Advance step after switch 53.4 on	strong
+2c19	label	SPARK_STEP_RET_SW2_2C19	Retard step after switch 53.4 off	strong
+2c1a	label	SPARK_STEP_ADV_SW3_2C1A	Advance step after switch 53.1 on	strong
+2c1b	label	SPARK_STEP_RET_SW3_2C1B	Retard step after switch 53.1 off	strong
+2c1c	label	TIME_SINCE_IDLE_EXIT_2C1C	Loaded 8487 while throttle closed (57.7), counts down after opening	strong
+2c1d	label	SURGE_RETARD_GAIN_2C1D	Tip-in surge retard gain (8486 when triggered, decays)	working
+2c1e	label	ACCEL_RETARD_COUNTER_2C1E	Event counter for acceleration retard (848A, decremented per event A)	strong
+2c1f	label	AFTERSTART_TIMER_2C1F	After-start advance timer (84A9 during cranking)	strong
+2c20	label	KNOCK_SEVERITY_WINDOW_2C20	Window counter (CAL 849F) restarted on each significant knock event, decremented by db22; 0 clears 2C07	strong
+2c21	label	OCTANE_MAP_REVERT_TIMER_2C21	Countdown (CAL 84A3) while $49.7 set; expiry reverts low-octane map flag $71.3	strong
+2c22	label	IDLE_ENTRY_TIMER_2C22	Timer since entering closed throttle (84BA)	strong
+2c23	label	SW1_STEP_COUNTER_2C23	0x80-centred step counter for switch 53.5 spark steps	strong
+2c24	label	SW2_STEP_COUNTER_2C24	0x80-centred step counter for switch 53.4	strong
+2c25	label	SW3_STEP_COUNTER_2C25	0x80-centred step counter for switch 53.1	strong
+2c29	label	SPARK_RETARD_SURGE_2C29	Delayed tip-in surge retard selected from 2C2A..2C30	working
+2c2a	label	SURGE_RETARD_DELAYLINE_2C2A	7-byte delay line 2C2A..2C30 of surge retard values	working
+2c31	label	SURGE_RETARD_MAX_2C31	Limit from table 8544 vs rpm	strong
+2c32	label	ENGINE_ACCEL_AVG_2C32	Average of last 3/6 period decreases (acceleration)	strong
+2c33	label	ENGINE_ACCEL_FILTERED_2C33	Lag-filtered 2C32 (gain 8484)	strong
+2c3a	label	IGN_STATE_2C3A	Ignition state machine: FF fixed reference spark at event B, 0 dwell scheduled from A, 01/04/05/08 early-spark states, 12/13/14/16/17 late-spark (from event B) states	strong
+2c3b	label	SPARK_DELAY_FROM_A_2C3B	Spark delay after event A = F9*(256+8E22-2C02)/256 - offset	strong
+2c3d	label	SPARK_DELAY_FROM_B_2C3D	Spark delay after event B = F9*(8E22-2C02)/512 - 2C41*4	strong
+2c3f	label	DWELL_TIME_2C3F	Coil dwell time in timer ticks (dwell start = spark time - 2C3F)	strong
+2c41	label	SPARK_LATENCY_COMP_2C41	Rpm-dependent time offset (table 8560) subtracted from spark delay	working
+2c42	label	DWELL_BASE_BATTERY_2C42	Battery-voltage based dwell (table 8E53)	strong
+2c44	label	SPARK_TIME_ABS_2C44	Absolute TCNT time of next spark (PA7 rising edge)	strong
+2c46	label	IGN_KNOCK_TIMER_2C46	Reloaded 8E1E at each event A, counted down in slow task; 0 = engine stopped / Multiplier of F9 for knock window delay after spark; 0 disables the window (init CAL 8E1E, also written cc8e/d43d)	strong
+2c47	label	IGN_FIXED_SPARK_COUNT_2C47	Remaining sparks at fixed reference timing after start/resync (8E1B)	strong
+2c48	label	SHIFT_RETARD_WINDOW_2C48	Window timer (84A4) for 58.4 retard	working
+2c49	label	KNOCK_WINDOW_COUNT_2C49	Knock pulse count read from $1075 at reference edge for the knock window (FF on overflow)	strong
+2c4a	label	KNOCK_NOISE_COUNT_2C4A	Pulse count read from $1075 at spark for the noise window (FF on overflow)	strong
+2c4b	label	KNOCK_RETARD_HOLD_TIMER_2C4B	16-bit knock retard step-back timer, RTI decremented / 16-bit hold timer before retard recovery (reload CAL 8492*4, decremented in d40b)	strong
+2c4d	label	KNOCK_MAXRETARD_HOLD_TIMER_2C4D	16-bit knock timer (init 8492*4), RTI decremented / 16-bit timer reloaded while retard < max; when 0 at max retard further knock reduces retard	strong
+2c4f	label	KNOCK_RETARD_MAX_2C4F	Max knock retard vs rpm (table 8528) / Max knock retard vs rpm = TBL 8528 (d3fe)	strong
+2c50	label	KNOCK_THRESHOLD_2C50	Knock comparator level for knock window = TBL 856E[rpm]*2C51/4 + CAL 849E	strong
+2c51	label	KNOCK_NOISE_REF_2C51	Background noise reference level tracked up/down by d9a1 (limits CAL 8496..8495)	strong
+2c52	label	SPI_LEVEL_OUT_2C52	Byte sent by db9f over SPI (inverted level: ~2C50 or ~2C51, FF at init)	confirmed
+2c54	label	SPARK_EDGE_TIME_2C54	TOC1 compare time of the PA7 rising (spark) edge, reference for dwell start and knock window	strong
+2c56	label	IAC_DUTY_ONTIME_2C56	ISC valve on-time in TCNT ticks per 0x800-tick TOC5 period (eaf1, PA3/OC5 = 3Q candidate) / IAC valve on-time per 0x800-tick PWM period (written at e27e by idle control, consumed by OC5 ISR EAF1)	confirmed
+2c58	label	ISC_FLOW_REQUEST_2C58	Final ISC air request before linearisation (<= CAL 8A72)	strong
+2c5a	label	ISC_AIR_OFFSET_2C5A	Coolant-dependent air subtracted from ISC request (TBL 8AEE/8AFE), e.g. bypass/air-valve flow	working
+2c5c	label	ISC_IAT_FACTOR_2C5C	IAT-dependent flow factor (TBL 8E3B), applied as (2C5C+0x80)/256	strong
+2c5d	label	ISC_RPM_ADDER_2C5D	Ramped additive ISC term (x16) limited by TBL 8B83[rpm] (e2d9)	working
+2c5e	label	ISC_FLOW_WITH_DASHPOT_2C5E	ISC flow after transient compensation plus dashpot 2C91*8	strong
+2c60	label	ISC_FLOW_SUM_2C60	Sum of base flow 2C71, after-start 2C7A/2C7B, load adder 2C80, integrator 2C9A minus 0x400 and 2C96*8	strong
+2c62	label	ISC_FLOW_PER_REV_COMP_2C62	Per-rev ISC flow after transient (manifold filling) compensation	working
+2c64	label	ISC_FLOW_PER_REV_LATCH_2C64	Copy of 2C66 latched per engine event (e346)	confirmed
+2c66	label	ISC_FLOW_PER_REV_2C66	ISC flow 2C60 scaled by engine period E9 (x1.8)	working
+2c68	label	ISC_FLOW_PER_REV_FILT_2C68	Filtered 2C66 (LIB_FILTER16, CAL 8A69)	working
+2c6a	label	ISC_FLOW_PER_REV_FILT_LATCH_2C6A	Copy of 2C68 latched per engine event (e346)	confirmed
+2c6c	label	ISC_FLOW_TRANSIENT_2C6C	2C66 - 2C68 (positive part)	working
+2c6e	label	ISC_TRANSIENT_GAIN_2C6E	Transient compensation gain (0..CAL 8A68) from 2C6F between CAL 8A66..8A67	working
+2c6f	label	ISC_FLOW_TRANSIENT_RATE_2C6F	2C6C converted with rpm (x0x95) to per-time units	working
+2c71	label	ISC_BASE_FLOW_2C71	Selected base ISC flow (dce7)	confirmed
+2c73	label	ISC_BASE_FLOW_A_2C73	TBL 8B2E[coolant]*voltage factor (used when $58.7 and !$7A.7)	strong
+2c75	label	ISC_BASE_FLOW_B_2C75	TBL 8B3E[coolant]*voltage factor (used when $58.6)	strong
+2c77	label	ISC_BASE_FLOW_C_2C77	TBL 8B0E/8B1E[coolant]*factor; default base and fixed-mode flow	strong
+2c7a	label	ISC_AFTERSTART_ADDER_COOLANT_2C7A	After-start ISC adder initialised from coolant, decayed by start-coolant table	strong
+2c7b	label	ISC_AFTERSTART_ADDER_IAT_2C7B	After-start (hot restart) ISC adder initialised from IAT, decayed by start-IAT table	strong
+2c7c	label	ISC_LATCH_COPY_2C7C	SEI-protected copy of 2C64 used by dd00	confirmed
+2c7e	label	ISC_FILTER_STATE_2C7E	SEI-protected copy of 2C6A, state for LIB_FILTER16 of 2C66	confirmed
+2c80	label	ISC_LOAD_ADDER_TOTAL_2C80	2C81+2C85+2C83+2C84-2C87 saturated 0..FF	confirmed
+2c81	label	ISC_LOAD_ADDER_STEADY_2C81	Steady load adder from MAP 88F6/89F6 indexed by load-input combination	confirmed
+2c82	label	ISC_LOAD_INDEX_PARTIAL_2C82	Partial load-combination index (electrical-type bits) stored for debug/other use	confirmed
+2c83	label	ISC_ADDER_53_7_2C83	Steady adder when $53.7 active (CAL 8A3E/8A3F/8A40)	confirmed
+2c84	label	ISC_ADDER_53_0_2C84	Steady adder when $53.0 active (CAL 8A41..8A43, zero in this cal)	confirmed
+2c85	label	ISC_LOAD_KICK_SUM_2C85	Saturated sum of transient load kicks 2C86,2C88..2C90	confirmed
+2c86	label	ISC_KICK_7A7_ON_2C86	Kick when $7A.7 turns on (CAL 8A16), decays CAL 8A34	confirmed
+2c87	label	ISC_RAMPIN_7A7_ON_2C87	Subtracted ramp-in when $7A.7 turns on (CAL 8A17..8A19), decays CAL 8A1D	confirmed
+2c88	label	ISC_KICK_7A7_OFF_2C88	Kick when $7A.7 turns off (CAL 8A1A..8A1C), decays CAL 8A1E	confirmed
+2c89	label	ISC_KICK_53_5_ON_2C89	Kick when $53.5 turns on (CAL 8A1F..8A24), decays CAL 8A35..8A37	confirmed
+2c8a	label	ISC_KICK_53_5_OFF_2C8A	Kick when $53.5 turns off (CAL 8A25..8A2A), decays CAL 8A2B..8A2D	confirmed
+2c8b	label	ISC_KICK_57_1_ON_2C8B	Kick when $57.1 turns on (CAL 8A2E/8A2F), decays CAL 8A38	confirmed
+2c8c	label	ISC_KICK_53_4_ON_2C8C	Kick when $53.4 turns on (CAL 8A30), decays CAL 8A39	confirmed
+2c8d	label	ISC_KICK_53_1_ON_2C8D	Kick when $53.1 turns on (CAL 8A31), decays CAL 8A3A	confirmed
+2c8e	label	ISC_KICK_53_6_ON_2C8E	Kick when $53.6 turns on (CAL 8A32), decays CAL 8A3B	confirmed
+2c8f	label	ISC_KICK_53_7_ON_2C8F	Kick when $53.7 turns on (CAL 8A33), decays CAL 8A3C	confirmed
+2c90	label	ISC_KICK_58_6_ON_2C90	Kick when $58.6 turns on = TBL 8A44[coolant $B1], decays CAL 8A3D	confirmed
+2c91	label	ISC_DASHPOT_2C91	Dashpot (throttle-follower) ISC term, peak-held from 2C92 and decayed by e593; read also by bb8a/bcdf	strong
+2c92	label	ISC_DASHPOT_TARGET_2C92	2C95 * (TPS $D2 - learned closed $D6 - deadband 2C93)/(CAL 8A62-2C93), 0 at idle or TPS fault $7E.2	strong
+2c93	label	ISC_DASHPOT_TPS_DEADBAND_2C93	TBL 8B6E[rpm] TPS deadband for dashpot	strong
+2c94	label	ISC_DASHPOT_GAIN_RPM_2C94	TBL 8B75[rpm] dashpot gain	confirmed
+2c95	label	ISC_DASHPOT_GAIN_2C95	TBL 8AD4[coolant]*gain (2C94 or CAL 8A61)*2	confirmed
+2c96	label	ISC_IDLE_ENTRY_REDUCTION_2C96	Reduction (x8) preset CAL 8A6A/8A6B on idle entry, decayed by e5c6	working
+2c97	label	ISC_OVERSPEED_REDUCTION_2C97	Accumulated reduction (x8) when rpm above target in learn-ready idle (e5d7), folded into learning	working
+2c98	label	ISC_OVERSPEED_STEP_TIMER_2C98	Interval counter for 2C97 steps (CAL 8A74)	confirmed
+2c99	label	ISC_OVERSPEED_STEP_2C99	Step = TBL 8B91[rpm-target]*(2C5C+0x80)>>8	confirmed
+2c9a	label	ISC_FB_INTEGRATOR_2C9A	Idle-speed feedback integrator (neutral 0x400, max CAL 8A6F*8, floor 2C9E); relaxes to CAL 8A70 by 8A6D when feedback off	strong
+2c9e	label	ISC_FB_FLOOR_2C9E	Integrator floor TBL 8AB4[coolant]>>5	confirmed
+2ca0	label	ISC_LEARNED_FLOW_COPY_2CA0	External-RAM copy of learned value $1C	confirmed
+2ca4	label	ISC_LEARN_SUM_2CA4	Sum of integrator samples for adaptation	confirmed
+2ca6	label	ISC_MEAN_ABS_ERROR_2CA6	Mean |rpm - target| over CAL 8A5E samples	confirmed
+2ca8	label	ISC_ABS_ERROR_SUM_2CA8	Accumulated |rpm - target|	confirmed
+2caa	label	IDLE_TARGET_RPM_2CAA	16-bit idle target engine speed in ENGINE_SPEED_DE units (written ea1f, read a8b5) / Idle target speed (filtered, written EAA7), compared with DE / Filtered target idle speed (rpm units, read also by a8bc/d04f)	strong
+2cac	label	IDLE_TARGET_RPM_RAW_2CAC	Unfiltered target = max(load minimum, coolant target)*8 / Selected coolant-dependent idle target (table value << 3, 1 rpm/bit assumed)	confirmed
+2cae	label	ISC_TARGET_MIN_LOADS_2CAE	Minimum target/8 from load inputs (ea1f)	confirmed
+2caf	label	IDLE_TARGET_A_2CAF	TBL 8B56[coolant] target/8 (used when $58.7 without $7A.7) / Idle target from TBL 8B56	confirmed
+2cb0	label	IDLE_TARGET_B_2CB0	TBL 8B5E[coolant] target/8 (used when $58.6) / Idle target from TBL 8B5E	confirmed
+2cb1	label	IDLE_TARGET_DEFAULT_2CB1	TBL 8B4E[coolant] target/8 (default) / Idle target from TBL 8B4E	confirmed
+2cb2	label	IDLE_RPM_THRESHOLD_2CB2	Idle target rpm (2CAA>>5) + coolant offset (TBL 8B66), 31.25 rpm/count; written e9fd; flags 43.01/42.01 / Target rpm/32 + TBL 8B66/4 (e9fd), used by a465/a8c4	confirmed
+2cb4	label	ISC_LEARN_DELAY_2CB4	Countdown (CAL 8A59) of consecutive learn-permitted calls; 0 enables learning	confirmed
+2cb5	label	IDLE_HOLD_TIMER_2CB5	Counter reloaded CAL 8A6E when not off-idle (ead0); nonzero blocks feedback permit when rpm above target / Countdown reloaded while idle-state bit $74.4 set	working
+2cb6	label	ISC_LEARN_SAMPLE_CNT_2CB6	Learning sample counter (CAL 8A60)	confirmed
+2cb7	label	ISC_ERROR_AVG_CNT_2CB7	Error averaging counter (CAL 8A5E)	confirmed
+2cba	label	ISC_NEAR_TARGET_TIMER_2CBA	Countdown while $76.1 set (CAL 8A78); gates transient path when CAL 8A7D != 0	confirmed
+2cbb	label	COOLANT_TEMP_FOR_CTRL_2CBB	COOLANT_TEMP_B1, or CAL 8E11 (0x90) when coolant sensor faulty / Coolant temperature index (B1, or fail-safe CAL 8E11 on sensor fault $7F.0), axis of all ISC coolant tables / Copy of COOLANT_TEMP_B1 (or default CAL 8E11 on ECT fault) used by idle tables	strong
+2cbc	label	IAC_PWM_LAST_EDGE_2CBC	TOC5 period reference time for the ISC PWM (eaf1) / TCNT time of last IAC PWM falling edge (period base)	confirmed
+2cbe	label	IAC_DITHER_INDEX_2CBE	0..7 index into TBL_IAC_DITHER_EAE1	confirmed
+2cbf	label	EGR_TRANSIENT_HOLD_2CBF	0x80 neutral; set to 0x80+8C6A on tip-in / 0x80-8C6B on tip-out, decays by 1 per 4.1 ms	strong
+2cc0	label	EGR_POS_2CC0	EGR valve position sensor (ADC_RESULT_BUF_3 high byte; 0x10 if variant $5E.1; 0xFF on range fault)	strong
+2cc1	label	EGR_ZERO_SUM_2CC1	u16 accumulator for EGR zero-position learning	confirmed
+2cc3	label	EGR_ZERO_POS_2CC3	Learned closed position of EGR valve (mean of 61 samples after start, default 0x24)	strong
+2cc4	label	EGR_ZERO_SAMPLE_CNT_2CC4	Remaining samples of zero-position learning (0x3D at start)	confirmed
+2cc5	label	EGR_POS_SNAPSHOT_2CC5	Position snapshot taken when stuck suspicion is raised	strong
+2cc6	label	EGR_TRANSIENT_FACTOR_2CC6	EGR multiplier 0x80 normal / 0x40 tip-in / 0x00 tip-out	strong
+2cc7	label	EGR_COOLANT_FACTOR_2CC7	EGR multiplier vs coolant (0..0x80)	strong
+2cc8	label	EGR_MAP_2CC8	EGR target lift from map 8C6E/8CF4 (0 when outside enable conditions)	strong
+2cc9	label	EGR_TARGET_POS_2CC9	EGR target position (zero + lift, saturated 0xFF)	strong
+2cca	label	EGR_POS_ERROR_2CCA	|EGR_POS - EGR_TARGET_POS|	confirmed
+2ccb	label	EGR_DUTY_2CCB	EGR servo duty 0..25000 (=100%) before scaling to PWDTY1/2	strong
+2ccd	label	EGR_STUCK_TIMER_2CCD	Countdown (32.8 ms) for persistent position error	strong
+2cce	label	PURGE_DUTY_RAW_2CCE	Purge duty before clamp (0..FF)	strong
+2ccf	label	PURGE_DUTY_2CCF	Final purge duty (0..FF = 0..100%)	strong
+2cd0	label	PURGE_ON_STEPS_2CD0	Purge on-steps out of 25 for RTI soft PWM	strong
+2cd1	label	PURGE_PWM_STEP_2CD1	Purge soft-PWM step counter 0..24	confirmed
+2cd2	label	PURGE_BARO_FACTOR_2CD2	Purge altitude factor (0x80 = x1.0)	strong
+2cd3	label	PURGE_RAMP_2CD3	Purge ramp-in factor 0..FF (FF = not applied)	strong
+2cd4	label	PURGE_REDUCTION_2CD4	Purge reduction when O2 correction is near its limits (0 = none)	strong
+2cd5	label	PURGE_START_DELAY_2CD5	Purge start delay after leaving long idle (65 ms units)	strong
+2cd6	label	PURGE_RAMP_HOLD_2CD6	Ramp hold counter after enable	working
+2cd7	label	PURGE_HOLDOFF_2CD7	Purge hold-off (262 ms units) reloaded while idle state $74.4 clear	working
+2cd8	label	VRIS_OVERRIDE_TIMER_2CD8	Window in which the VRIS low-nibble state is suppressed ($4F.1 and !$52.4)	working
+2cd9	label	VRIS_MAP_VALUE_2CD9	Raw value from TBL 8D8D	strong
+2cda	label	AC_TIPIN_CUT_2CDA	A/C cut timer after tip-in in gear	strong
+2cdb	label	AC_LAUNCH_WINDOW_2CDB	Window after leaving idle (32.8 ms units)	strong
+2cdc	label	AC_LAUNCH_CUT_2CDC	A/C launch cut timer	strong
+2cdd	label	AC_OVERHEAT_CUT_2CDD	A/C cut timer while fan temperature high	strong
+2cde	label	AC_OVERHEAT_REARM_2CDE	Re-arm delay after overheat cut	strong
+2cdf	label	AC_RELAY_ON_DELAY_2CDF	Remaining on-delay before A/C relay closes	strong
+2ce0	label	AC_RELAY_OFF_DELAY_2CE0	Remaining hold time of A/C relay after request ends (0 = relay off)	strong
+2ce1	label	AC_AFTERSTART_INHIBIT_2CE1	A/C inhibit after cranking	strong
+2ce2	label	AC_LOAD_CUT_2CE2	A/C cut while special switch condition ($53.5 + load switches)	working
+2ce3	label	PRC_TIMER_2CE3	Fuel pressure regulator control timer after start (~2 s units)	strong
+2ce4	label	AC_ON_DELAY_SEL_2CE4	Selected A/C on-delay calibration	strong
+2ce5	label	AC_OFF_DELAY_SEL_2CE5	Selected A/C off-delay calibration	strong
+2ce9	label	FAN1_ON_DELAY_2CE9	Fan1 on-delay counter	strong
+2cea	label	FAN1_HOLD_2CEA	Fan1 hold counter (nonzero = request active/holding)	strong
+2ceb	label	FAN2_ON_DELAY_2CEB	Fan2 on-delay counter	strong
+2cec	label	FAN2_HOLD_2CEC	Fan2 hold counter	strong
+2ced	label	FAN3_ON_DELAY_2CED	Fan3 on-delay counter	strong
+2cee	label	FAN3_HOLD_2CEE	Fan3 hold counter	strong
+2cef	label	DTC_STORE_MASK_TIMER_2CEF	Main-loop countdown (0x7A) after reset during which sensor DTCs are not stored	strong
+2cf0	label	DIAG_LAMP_TIMER_2CF0	Lamp-check/pause timer (65 ms): >0x1E lamps on, 1..0x1E lamps off, 0 = normal	strong
+2cf1	label	CODE_FLASH_INDEX_2CF1	Index 0..23 of the DTC currently being flashed	confirmed
+2cf2	label	CODE_FLASH_TENS_2CF2	Remaining tens pulses of current code	confirmed
+2cf3	label	CODE_FLASH_ONES_2CF3	Remaining ones pulses of current code	confirmed
+2cf4	label	CODE_FLASH_TIMER_2CF4	Delay until next MIL edge (65 ms units)	confirmed
+2cf5	label	SELFTEST_RESET_MARKER_2CF5	A5 if reset found AA55 pattern in 0x0000-0x001F (reset requested by self-test routine) / A5 when retained RAM $00-$1F passed the complement check at reset (written 8ECB)	strong
+2cf6	label	FACTORY_TEST_MODE_2CF6	A5/5A special test mode set by f9bd; A5 disables PWM and several slot tasks, uses raw pots for ignition output / 0xA5 = special test mode (entered by f9bd) inhibits sequential injection; 0x5A other test mode / 0xA5 = factory/EOL test mode (ADC values replace spark advance, knock level, ISC duty), 0x5A = other test mode; written by f9bd / A5 = factory output test mode active, 5A = IAT-grounded sub-mode (BARO default), else normal	strong
+2cf7	label	ROM_RAM_TEST_REQ_2CF7	A5 = ROM checksum / RAM test requested	strong
+2cf8	label	FACTORY_TEST_ENTRY_CNT_2CF8	Debounce counter (8) for factory test entry	confirmed
+2cf9	label	VSS_PULSE_AGE_2CF9	RTI-tick age since last VSS pulse (debounce reference)	strong
+2cfa	label	ENGINE_EVENT_A_AGE_COUNTER_2CFA	RTI-tick age since last A event; >=24 (98 ms) => period FFFF	confirmed
+2cfb	label	ENGINE_EVENT_B_AGE_COUNTER_2CFB	RTI-tick age since last B event	confirmed
+8030	label	CAL_VARIANT_CONFIG_8030	0x41 -> VARIANT_CONFIG_5D / 0x41 -> CONFIG_FLAGS_5D	confirmed
+8031	label	CAL_VARIANT_SCALE_SEL_8031	1 -> VARIANT_SCALE_SEL_5C=1 / 0x01 -> ENGINE_VARIANT_5C (1/2/4)	confirmed
+8032	label	CAL_SYNC_FALLBACK_SEL_8032	Non-zero forces port 1002 bit7 set (0 in this ROM) / 0x00; nonzero disables the 7C.04/7C.40 fallback logic in sync code and a0ef	confirmed
+8033	label	CAL_TPS_IDLE_CHECK_ENABLE_8033	0x01: enable qualifying idle switch with TPS closed detection in ad2d	strong
+8034	label	CAL_IDLE_SW_DEBOUNCE_8034	Limits for idle-switch debounce counter (7F,00); 8035 = initial counter	working
+8036	label	CAL_TPS_CLOSED_MARGIN_8036	0x09: TPS counts above learned closed for release of 57.10	strong
+8037	label	CAL_TPS_CLOSED_HYST_8037	0x03: hysteresis for TPS-closed flag 57.10	strong
+8038	label	CAL_IDLE_TPS_STABLE_DELTA_8038	Max TPS change per 8 ms for idle learning (4)	strong
+8039	label	CAL_IDLE_TPS_LEARN_DEV_8039	Deviation threshold learned vs measured (3)	working
+803a	label	CAL_IDLE_TPS_LEARN_MIN_803A	Lower clamp of learned idle TPS (0x2F)	strong
+803b	label	CAL_IDLE_TPS_LEARN_MAX_803B	Upper clamp of learned idle TPS (0xBE)	strong
+803c	label	CAL_IDLE_TPS_AVG_SHIFT_803C	log2 of TPS samples averaged (7 -> 128)	strong
+803e	label	CAL_IDLE_LEARN_MAX_VSS_803E	Max VEHICLE_SPEED_PULSES_10A for idle learning (0 = standstill)	strong
+803f	label	TBL_O2_DELAY_BY_VARIANT_803F	16 bytes indexed by 5E.0/53.3/57.7 -> complemented into 0113/0114 at init / 8 x (lean->rich, rich->lean) delay limits for LIB_STEP_LIMIT, index 4*5E.01 + 2*!53.08 + 8*!57.80 (idle 0x10, off-idle 06/08)	strong
+804f	label	CAL_O2_ACTIVATION_TIME_804F	0x2A O2 activation timeout reload	strong
+8050	label	CAL_O2_ACTIVATION_RETRY_8050	0x05 O2 activation timeout reload (second stage)	strong
+8051	label	CAL_O2_WINDOW_8051	0x08 O2 activity window length	strong
+8052	label	CAL_O2_ACTIVITY_WINDOWS_8052	0x14 windows without switching before not-switching flag	strong
+8053	label	CAL_O2_TEST_DELAY_8053	0x0A O2 test condition delay	working
+8054	label	CAL_O2_RESPONSE_WINDOW_8054	0x0E O2 response test window	working
+8055	label	CAL_AFM_RAW_MAX_8055	AFM 10-bit clamp 0x333	strong
+8057	label	CAL_AFM_LIMP_FLOW_A_8057	Limp-home airflow constant when 57.7 set (0x03C0)	strong
+8059	label	CAL_AFM_LIMP_FLOW_B_8059	Limp-home airflow constant when 57.7 clear (0x0BB2)	strong
+805b	label	CAL_IDLE_TIMER_LONG_805B	0x2A reload of IDLE_TIMER_0106 (57.80)	confirmed
+805c	label	CAL_IDLE_TIMER_MED_805C	0x0A reload of IDLE_TIMER_0107 (57.40)	confirmed
+805d	label	CAL_IDLE_TIMER_SHORT_805D	0x01 reload of IDLE_TIMER_0108 (58.02)	confirmed
+805e	label	CAL_PB6_OFF_DELAY_805E	0x25 off-delay for PB6 input (57.08)	confirmed
+8060	label	CAL_LOAD_SEL_MIN_8060	0 = ENGINE_LOAD uses max(C1,C3), else min	strong
+8061	label	CAL_LOAD_SLOW_FILTER_8061	Filter coefficient for ENGINE_LOAD_SLOW_C5 (0x2A)	strong
+8062	label	CAL_LOAD_DEFAULT_STOPPED_8062	Default load when engine stopped (0x0A<<5)	strong
+8063	label	CAL_STOP_DELAY_8063	Reload value of ENGINE_STOP_DELAY_0105 (0x0A)	confirmed
+8064	label	CAL_FUEL_CUT_RPM_MIN_8064	0x43 = 2094 rpm lower bound for FUEL_CUT_RPM_MIN_FE	strong
+806c	label	CAL_IDLE_REACHED_OFFSET_806C	Offset (1 count) added to idle target for flag 42.02	confirmed
+806d	label	CAL_ENGINE_TURNING_RPM_806D	0x0A = 312 rpm; above it the stop delay 0105 is held	confirmed
+806e	label	CAL_REV_LIMIT_COLD_806E	0xB0 = 5500 rpm over-rev limit (cold engine / coolant fault)	strong
+806f	label	CAL_REV_LIMIT_WARM_806F	0xF0 = 7500 rpm over-rev limit	strong
+8070	label	CAL_RPM_THR_HYST_TABLE_8070	Start of (thr,hyst) rpm threshold pairs 8070..80C6 used by a45e/a71e/a755/a81d (31.25 rpm/count)	confirmed
+80c7	label	TBL_COOLANT_BAND_THR_48_80C7	8 x (thr,hyst) on COOLANT_TEMP_B1 for flags 48	confirmed
+80d7	label	TBL_COOLANT_BAND_THR_49_80D7	8 x (thr,hyst) on COOLANT_TEMP_B1 for flags 49	confirmed
+80e7	label	TBL_COOLANT_BAND_THR_4A_80E7	8 x (thr,hyst) on COOLANT_TEMP_B1 for flags 4A	confirmed
+80f7	label	TBL_TEMP_A0_THR_80F7	4 x (set,release) thresholds on B2>>2 for flags 4B	confirmed
+80ff	label	CAL_LOAD_THR_HYST_80FF	Hysteresis/threshold constants 80FF..810E for load flags 4C/4D	confirmed
+810f	label	CAL_AIRFLOW_THR_810F	Threshold/hysteresis pairs 810F..8116 for airflow flags 4E	confirmed
+8117	label	CAL_TPS_THR_8117	Threshold/hysteresis pairs 8117..8125 for throttle flags 4F	confirmed
+8126	label	TBL_IAT_BAND_THR_8126	4 x (thr,hyst) on INTAKE_AIR_TEMP_B5 for flags 50	confirmed
+812e	label	TBL_BARO_BAND_THR_812E	3 x (thr,hyst) on BARO_PRESSURE_B7 for flags 51	confirmed
+8134	label	TBL_VSS_BAND_THR_8134	6 x (thr,hyst) on VEHICLE_SPEED_COUNT_010A for flags 52 (CB = speed limiter)	confirmed
+8140	label	TBL_LOAD_THR_RPM_8140	14 pt over rpm (500..7000): 80 x7 7C 6D 63 51 20 20 20 -> 0100	confirmed
+814e	label	TBL_LOAD_THR_RPM_814E	14 pt over rpm: 39 x5 46 4D 53 60.. -> 0102	confirmed
+815c	label	TBL_LOAD_LIMIT_VS_RPM_815C	14 x u8 vs rpm (GET_DE_NORMALIZED), x32 -> LOAD_LIMIT_C9	strong
+816a	label	TBL_LOAD_THR_RPM_816A	14 pt over rpm: 00 x5 then 0F -> 0101	confirmed
+8178	label	TBL_LOAD_THR_RPM_8178	14 pt over rpm: 00 x4 then 1A -> 0103	confirmed
+8186	label	TBL_TPS_WOT_THR_RPM_8186	14 pt over rpm, all 0x85 -> 0104	confirmed
+8194	label	TBL_CHARGE_FILTER_A_VS_RPM_8194	14 x u8 filter coefficient vs rpm for C1	strong
+81a2	label	TBL_CHARGE_FILTER_B1_VS_RPM_81A2	14 x u8 filter coefficient for C3 when MODE_FLAGS_53.3 set	strong
+81b0	label	TBL_CHARGE_FILTER_B2_VS_RPM_81B0	14 x u8 filter coefficient for C3 when MODE_FLAGS_53.3 clear	strong
+81be	label	TBL_FUEL_CUT_RPM_COOLANT_A_81BE	8 pt over coolant (STEP32): 69 69 63 56 4D 4B 33 33 (3281..1594 rpm), used when 53.08 set	strong
+81c6	label	TBL_FUEL_CUT_RPM_COOLANT_B_81C6	8 pt over coolant: 6F 6F 69 5C 53 51 39 39 (3469..1781 rpm), used when 53.08 clear	strong
+81ce	label	TBL_FUEL_CUT_RPM_COOLANT_C_81CE	8 pt over coolant: 69 69 63 56 4D 3D 2D 2D -> FC	strong
+81d6	label	TBL_FUEL_CUT_RPM_COOLANT_D_81D6	8 pt over coolant: 6F 6F 69 5C 53 3D 2D 2D -> FD	strong
+81de	label	CAL_BASE_PW_FACTOR_81DE	0x68: factor (A+384)/512 = 0.953 applied to base pulse width	confirmed
+81df	label	CAL_MAX_PW_PERIOD_MARGIN_81DF	500 (0x01F4) subtracted from 3 x E9 / 500 ticks subtracted from 3*period for max pulse width	confirmed
+81e1	label	CAL_MIN_EFF_PW_81E1	0x01C2: minimum effective pulse width (before dead time). Was MIN_INJ_DELAY_81E1	confirmed
+81e3	label	CAL_INJ_PHASE_SYNC_LOST_81E3	3: reference phase for simultaneous injection when phase sync lost	confirmed
+81e4	label	CAL_INJ_PHASE_RUN_81E4	Running injection reference phases 81E4..81EB (03 05 03 05 03 03 03 03) selected in ba72	confirmed
+81ee	label	CAL_FUEL_CORR_MAX_81EE	0xFFFF: upper clamp of total correction 0136/0138	confirmed
+81fd	label	CAL_O2_FB_STEP_81FD	Integrator step tables: 81FD/81FF base (I-step 0x10, skip 0x90), 8201/8203 if 57.5, 8205/8207 if 53.5&&4A.7 (0x08/0x60); 81FD also O2-check ramp rate	strong
+8209	label	CAL_O2_CL_ENRICH_THRESH_8209	Closed loop allowed when map 0x13C <= 0x12 (hyst 820A=4)	strong
+820b	label	CAL_O2_FB_MAX_820B	Integrator max 0x07F8	strong
+820d	label	CAL_O2_FB_MIN_820D	Integrator min 0x0000	strong
+820f	label	CAL_O2_FB_RAMP_MAX_820F	Max during O2-check ramp 0x0668	strong
+8211	label	CAL_O2_FB_RESTORE_TIME_8211	Restore timer (0 = feature disabled)	strong
+8213	label	CAL_O2_FB_SAVE_MAX_8213	Snapshot clamp max (0x400)	strong
+8215	label	CAL_O2_FB_SAVE_MIN_8215	Snapshot clamp min (0x400)	strong
+8217	label	CAL_O2_FB_PRC_OFF_STEP_8217	Richen step 0x198 added when PRC (PB4) switches off	working
+8219	label	CAL_O2_FB_PRESET_PRC_8219	Integrator preset 0x338 at CL start with PRC on and sensor rich	working
+821b	label	CAL_O2_LEARN_DELAY_821B	Learning delay 0x26	strong
+821c	label	CAL_O2_LEARN_SAMPLES_821C	Samples per learning average (10)	strong
+821d	label	CAL_O2_LEARN_MAX_821D	Learned value max 0xCC	strong
+821e	label	CAL_O2_LEARN_MIN_821E	Learned value min 0x19	strong
+8222	label	CAL_ASYNC_ACCEL_PARAMS_8222	4-byte param sets 8222/8226/822A/822E [rate threshold, gain, offset, max] for async accel pulse	strong
+8239	label	CAL_PRIME_PULSE_PW_8239	0x08CA ticks: fixed all-injector prime pulse width (bae1). Was FIXED_OUTPUT_DELAY_08CA	strong
+823b	label	CAL_CRANK_SPLIT_CHUNK_823B	0x07D0: max half-width per cranking split pulse	confirmed
+823d	label	CAL_CRANK_SPLIT_INTERVAL_823D	3 RTI ticks between cranking split pulses	confirmed
+823e	label	INJ_TRANSIENT_COUNTER_RELOAD_823E	12: reload of CRANK_PW_FULL_COUNTER_18B	confirmed
+823f	label	INJ_BASE_SCALE_FACTOR_823F	0x4C: reduction factor (x0.59 incl. x4) of cranking PW after counter 018B expires	confirmed
+824a	label	CAL_INJ_PHASE_START_824A	1: injection reference phase for start / unsynchronised	confirmed
+824e	label	TBL_CRANK_PW_BY_ECT_824E	8 x u16 by COOLANT_TEMP_IDX_B1 (42000..2000): cranking pulse half-width	confirmed
+825e	label	TBL_START_INJ_COUNT_825E	8 x u8 by B1/32 (12,6,5,5,3,3,3,3): number of start-mode injection events	confirmed
+8266	label	TBL_START_PRIME_PW_8266	8 pt by ECT (00 00 7F 88 4E 2F 1F 1F): start prime pulse base	confirmed
+826e	label	TBL_ASYNC_ACCEL_ECT_826E	8 pt by ECT (variants 8276/827E by 58.7/58.6) async accel pulse factor	strong
+8286	label	TBL_FCUT_RECOVER_PW_RPM_8286	6 pt by rpm: async recovery pulse rpm factor	strong
+828c	label	TBL_FCUT_RECOVER_PW_ECT_828C	8 pt by ECT (90..40): async recovery pulse ECT factor	strong
+8294	label	TBL_ASYNC_ACCEL_INTERVAL_8294	14 pt by GET_DE_NORMALIZED: async accel injection holdoff	strong
+82a2	label	TBL_INJ_DEADTIME_VS_VBATT_82A2	u8 vs (BATTERY_VOLTAGE_B8-0x43)x16: FF,E1,8B,66,4D.. -> INJ_DELAY_OFFSET_128 (read by bf0c) / 10 x u8 (FF E1 8B 66 4D 3D 2F 28 20 1A) over BATTERY_VOLTAGE_ADC_B8 0x43..0xD3 step 0x10; dead time = value*8 ticks	confirmed
+82ac	label	TBL_WARMUP_BY_LOAD_82AC	9 pt by BASE_LOAD_BD-0x400 (variants 82AC/82B5/82BE by 58.6/58.7)	strong
+82c7	label	TBL_AFTERSTART_BY_ECT_82C7	8 pt by ECT (alt 82CF by 53.3) -> 013F	strong
+82d7	label	TBL_AFTERSTART_DECAY_82D7	8 pt by start ECT (alt 82DF) decay step of 013F	strong
+82e7	label	TBL_EVENT_ENRICH_82E7	8 pt by ECT -> 014F	strong
+82ef	label	TBL_ACCEL_GAIN_82EF	8 pt by ECT accel enrichment gain	strong
+82f7	label	TBL_DECEL_GAIN_82F7	8 pt by ECT decel enleanment gain	strong
+82ff	label	TBL_ACCEL_COLD_GAIN_82FF	8 pt by ECT -> 0146	strong
+8307	label	TBL_RPM_ENRICH_8307	13 pt by rpm -> 014B	working
+8314	label	TBL_BANK_TRIM_ACE_8314	14 pt by GET_DE_NORMALIZED -> 0151	strong
+8322	label	TBL_BANK_TRIM_BDF_8322	14 pt by GET_DE_NORMALIZED -> 0152	strong
+833c	label	MAP_WARMUP_GAIN_833C	8x8 by ECT x start ECT -> 013C	strong
+837e	label	MAP_WARMUP_LIMIT_837E	8x8 by ECT x start ECT -> 013D	strong
+83c0	label	MAP_BANK_TRIM_83C0	2D by rpm x (BD-0x400) -> 0151/0152 (all 0x20 in first row)	strong
+8476	label	CAL_ACCEL_INSTAB_GAIN_8476	Event-to-event period change limit factor for fixed-spark fallback in D515	working
+8477	label	CAL_PERIOD_PREDICT_THRESH_8477	Threshold factor for period prediction in D424	working
+8478	label	CAL_PERIOD_PREDICT_GAINS_8478	8478..847B prediction gains (accel/decel, 5B.2)	working
+847c	label	CAL_FIXED_SPARK_ENABLE_847C	Non-zero enables spark mode 2 (fixed 847D); 0 here	strong
+847d	label	CAL_FIXED_SPARK_ADVANCE_847D	Fixed advance for mode 2 (0x56)	strong
+847e	label	CAL_IDLE_SPARK_CORR_LIMITS_847E	Clamp pair [max,min] for 2C0F (!58.7), 8480 for 58.7	strong
+8482	label	CAL_IDLE_SPARK_GAIN_8482	Idle speed spark gain (!58.7), 8483 for 58.7	strong
+8484	label	CAL_ACCEL_FILTER_GAIN_8484	Lag gain of 2C33	strong
+8485	label	CAL_SURGE_LOAD_RATE_THRESH_8485	C7 threshold to trigger surge retard	working
+8486	label	CAL_SURGE_RETARD_GAIN_8486	2C1D reload	working
+8487	label	CAL_IDLE_EXIT_TIME_8487	2C1C reload	strong
+8488	label	CAL_SURGE_RETARD_SCALE_8488	Multiplier in surge retard	working
+8489	label	CAL_ACCEL_TRIGGER_THRESH_8489	D4/D5 threshold for accel retard	working
+848a	label	CAL_ACCEL_RETARD_EVENTS_848A	2C1E reload	strong
+848b	label	CAL_FUELCUT_RECOVERY_RETARD_848B	2C10 reload (53.3), 848C for !53.3; 848D..8490 decay steps	working
+8491	label	CAL_EGR_ADV_THRESH_8491	2CC0-2CC3 threshold enabling 2C0C	working
+8492	label	CAL_KNOCK_RETARD_HOLD_8492	Retard hold time (x4 events) before recovery, 0x3C	strong
+8493	label	CAL_KNOCK_RETARD_RECOVER_STEP_8493	Retard recovery step, 0x01	strong
+8494	label	CAL_KNOCK_NOISE_REF_STEP_8494	Noise reference up/down step, 0x01	strong
+8495	label	CAL_KNOCK_NOISE_REF_MAX_8495	Noise reference max, 0xFF	strong
+8496	label	CAL_KNOCK_NOISE_REF_MIN_8496	Noise reference min, 0x05	strong
+8497	label	CAL_SPARK_ADVANCE_MAX_8497	Absolute max advance limit (0xF7)	strong
+8498	label	CAL_SPARK_ADVANCE_MIN_8498	Absolute min advance (0x11) / Minimum final spark advance, 0x11	strong
+8499	label	CAL_KNOCK_COUNT_THRESHOLD_8499	Knock pulses in window above which retard is added, 0x02	strong
+849a	label	CAL_KNOCK_RETARD_STEP_849A	Retard added per knocking cycle, 0x04	strong
+849b	label	CAL_KNOCK_WINDOW_DELAY_MAX_849B	Max knock window delay (16-bit), 0xFFFF	working
+849d	label	CAL_KNOCK_WINDOW_DELAY_FACTOR_849D	F9 multiplier for knock window delay, 0x95	working
+849e	label	CAL_KNOCK_THRESHOLD_OFFSET_849E	Offset added to knock threshold, 0x00	strong
+849f	label	CAL_KNOCK_SEVERITY_WINDOW_849F	Severity window length, 0x1F	strong
+84a0	label	CAL_KNOCK_RETARD_MAPSWITCH_84A0	Retard level forcing low-octane map, 0xFE	strong
+84a1	label	CAL_KNOCK_SEVERITY_MAPSWITCH_84A1	16-bit severity sum forcing low-octane map, 0x0055	strong
+84a3	label	CAL_OCTANE_MAP_REVERT_DELAY_84A3	Revert delay for low-octane map, 0xFF	strong
+84a4	label	CAL_SHIFT_RETARD_WINDOW_84A4	2C48 reload	working
+84a5	label	CAL_SHIFT_RETARD_84A5	2C0E value during window; 84A6 decay step	working
+84a7	label	CAL_AFTERSTART_ADV_84A7	After-start advance (53.3), 84A8 for !53.3, 84A9 timer	strong
+84aa	label	CAL_SW_STEP_COUNTS_84AA	Step durations 84AA/84AB (on), 84AC/84AD (off) for switch 53.5; 84BB/84BD, 84BC/84BE for 53.4/53.1	strong
+84ae	label	TBL_SW_STEP_VALUES_84AE	Advance/retard step values: 84AE..84B3 / 84B4..84B9 (53.5), 84BF..84C1 / 84C2..84C4 (53.4), 84C5..84C7 / 84C8..84CA (53.1)	strong
+84ba	label	CAL_IDLE_ENTRY_TIME_84BA	2C22 reload	strong
+84cb	label	CAL_SPARK_LIMIT_MARGIN_84CB	Margin added to base for advance upper limit 2C09 (0xFF)	strong
+84cc	label	TBL_SPARK_IDLE_58B7_84CC	13 pts vs DE 0x200..0x800 (step 0x80), idle advance when 58.7	strong
+84d9	label	TBL_SPARK_IDLE_DEFAULT_84D9	13 pts idle advance when !58.6 (or 2C22 running)	strong
+84e6	label	TBL_SPARK_IDLE_58B6_WARM_84E6	13 pts idle advance when 58.6, 2C22 expired, warm	strong
+84f3	label	TBL_SPARK_IDLE_58B6_COLD_84F3	13 pts idle advance when 58.6, 2C22 expired, cold	strong
+8500	label	TBL_ACCEL_RETARD_A_8500	10 pts vs elapsed accel events (49.5 && 53.3)	strong
+850a	label	TBL_ACCEL_RETARD_B_850A	10 pts (!49.5 && 53.3), all zero	strong
+8514	label	TBL_ACCEL_RETARD_C_8514	10 pts (49.5 && !53.3)	strong
+851e	label	TBL_ACCEL_RETARD_D_851E	10 pts (!49.5 && !53.3), all zero	strong
+8528	label	TBL_KNOCK_MAX_RETARD_VS_RPM_8528	14 pts vs DE / LIB_INTERP1D_U8 via GET_DE_NORMALIZED -> 2C4F; 01 at low rpm then 0x1A	strong
+8536	label	TBL_KNOCK_SIGNIFICANT_RETARD_VS_RPM_8536	Byte table indexed (rpm_hi clamp 0x1C -2)/2: retard above which a knock event counts as significant	strong
+8544	label	TBL_SURGE_RETARD_MAX_VS_RPM_8544	14 pts vs DE (40 at low rpm, 0 above idx 8)	strong
+8552	label	TBL_SPARK_ALTREF_CORR_VS_RPM_8552	14 pts vs DE, 0x80 neutral	working
+8560	label	TBL_SPARK_LATENCY_VS_RPM_8560	14 pts vs DE (0x200..0x1C00 step 0x200), x4 ticks subtracted from spark delay	working
+856e	label	TBL_KNOCK_THRESHOLD_GAIN_VS_RPM_856E	Byte table indexed rpm_hi-2 (0..0x14): gain applied to noise ref 2C51 (0x11..0x15)	strong
+8583	label	TBL_SPARK_RETARD_VS_IAT_8583	11 pts vs B5 (stretched temp axis), 0 up to idx5 then 15..1E	working
+858e	label	TBL_SPARK_COLD_ADV_53B3_858E	11 pts vs coolant B1 (stretched axis), 0x2B neutral, used when 53.3	strong
+8599	label	TBL_SPARK_COLD_ADV_8599	11 pts vs coolant B1, used when !53.3	strong
+85a6	label	MAP_SPARK_COLD_ADV_53B3_85A6	11 coolant x 7 rpm (DE 0x400..0x1C00 step 0x400), header 0A 06, used when 58.7/58.6 and 53.3	strong
+85f5	label	MAP_SPARK_COLD_ADV_85F5	As 85A6 for !53.3	strong
+8644	label	MAP_SPARK_ADVANCE_BASE_8644	15 load rows (BD-0x200) x 14 rpm cols (DE), header 0E 0D at 8642	strong
+8718	label	MAP_SPARK_ADVANCE_KNOCK_FALLBACK_8718	Same layout as 8644, identical except more retard in high-load rows; used when 71.3 (knock limit reached or knock sensor fault)	strong
+87ec	label	MAP_SPARK_EGR_ADV_53B3_87EC	12 load (BD-0x300) x 11 rpm, header 0B 0A, additive advance	working
+8872	label	MAP_SPARK_EGR_ADV_8872	As 87EC for !53.3 (larger values)	working
+88f6	label	MAP_ISC_LOAD_ADDER_88F6	256+256 byte table (88F6, 89F6 on index carry) indexed by load-input combination -> steady adder 2C81	confirmed
+8a16	label	CAL_ISC_KICK_7A7_ON_8A16	Kick 2C86 on $7A.7 on (8A16) and ramp-in 2C87 (8A17/8A18/8A19 by $58.7/$58.6/else), off kick 2C88 (8A1A..8A1C), decays 8A1D/8A1E	confirmed
+8a1f	label	CAL_ISC_KICK_53_5_8A1F	Kick tables for $53.5 on (8A1F..8A24) and off (8A25..8A2A), decays 8A2B..8A2D and 8A35..8A37	confirmed
+8a2e	label	CAL_ISC_KICK_OTHER_LOADS_8A2E	Kicks: 8A2E/8A2F ($57.1), 8A30 ($53.4), 8A31 ($53.1), 8A32 ($53.6), 8A33 ($53.7); decays 8A34,8A38..8A3D	confirmed
+8a3e	label	CAL_ISC_ADDER_53_7_8A3E	Steady adders for $53.7 (8A3E..8A40) and $53.0 (8A41..8A43)	confirmed
+8a44	label	TBL_ISC_KICK_58_6_VS_COOLANT_8A44	STEP32 over $B1 -> 2C90 kick when $58.6 turns on	confirmed
+8a4c	label	CAL_ISC_TARGET_FILTER_8A4C	LIB_FILTER16 coefficient for target 2CAA	confirmed
+8a4d	label	CAL_ISC_TARGET_MIN_LOADS_8A4D	3x4 table of min targets/8 (columns by $53.3/$58.6, rows $7A.7, $53.5, two-of-three of $53.6/$53.4/$53.1, PB4 low)	confirmed
+8a59	label	CAL_ISC_LEARN_DELAY_8A59	Learn delay 0x13	confirmed
+8a5a	label	CAL_ISC_LEARN_MAX_8A5A	Upper validity limit of KAM 0x001C (0x028B); 8A5C = lower (0x01D2) / Learned value max 0x028B (also warm-start check)	confirmed
+8a5c	label	CAL_ISC_LEARN_MIN_8A5C	Learned value min 0x01D2	confirmed
+8a5e	label	CAL_ISC_ERROR_AVG_N_8A5E	Error averaging length 0x40	confirmed
+8a5f	label	CAL_ISC_STABLE_ERROR_8A5F	Mean error limit for stable idle 0x20	confirmed
+8a60	label	CAL_ISC_LEARN_SAMPLES_8A60	Learning sample count 0x40	confirmed
+8a61	label	CAL_ISC_DASHPOT_GAIN_58_6_8A61	Dashpot gain when $58.6, 0x70	confirmed
+8a62	label	CAL_ISC_DASHPOT_TPS_SPAN_8A62	TPS span for full dashpot, 0x0B	confirmed
+8a63	label	CAL_ISC_DASHPOT_DECAY_8A63	Dashpot decay steps 8A63/8A64	confirmed
+8a66	label	CAL_ISC_TRANSIENT_LIMITS_8A66	Transient comp: 8A66 low, 8A67 high, 8A68 max gain, 8A69 filter coef	working
+8a6a	label	CAL_ISC_IDLE_ENTRY_RED_8A6A	Idle-entry reduction 8A6A/8A6B, decay 8A6C	working
+8a6d	label	CAL_ISC_FB_RELAX_STEP_8A6D	Integrator relax step 0x0C	confirmed
+8a6e	label	CAL_IDLE_HOLD_TIME_8A6E	Reload value (4 x 65 ms) for IDLE_HOLD_TIMER_2CB5	working
+8a6f	label	CAL_ISC_FB_MAX_8A6F	Integrator max /8 (0xC0)	confirmed
+8a70	label	CAL_ISC_FB_NEUTRAL_8A70	Integrator neutral 0x0400	confirmed
+8a72	label	CAL_ISC_FLOW_MAX_8A72	Max ISC flow request 0x0B85	confirmed
+8a74	label	CAL_ISC_OVERSPEED_INTERVAL_8A74	2C97 step interval 0x17, max 8A75	confirmed
+8a76	label	CAL_ISC_RPM_ADDER_RAMP_8A76	2C5D ramp up 8A76 / down 8A77	confirmed
+8a78	label	CAL_ISC_NEAR_TARGET_TIME_8A78	2CBA reload 0x5B; 8A79/8A7B near-target hysteresis 0x33/0x166 rpm; 8A7D enable	confirmed
+8a7e	label	TBL_ISC_FLOW_TO_ONTIME_8A7E	LIB_INTERP1D_U16, 22 words 0x01E6..0x0801, index from 2C58 (x4 below 0x300, +0x900 offset above) -> 2C56	strong
+8aaa	label	TBL_ISC_FB_STEP_VS_ERROR_8AAA	Integrator step vs |rpm error| ((clamp 0xA0)-0x10)/16	confirmed
+8ab4	label	TBL_ISC_FB_FLOOR_VS_COOLANT_8AB4	STEP32 over 2CBB, >>5 -> 2C9E floor	confirmed
+8abc	label	TBL_ISC_AFTERSTART_COOLANT_8ABC	STEP32 over 2CBB initial 2C7A (8ABC if $53.3, 8AC4 else)	strong
+8acc	label	TBL_ISC_AFTERSTART_DECAY_8ACC	Decay of 2C7A vs coolant at start $B4/32	strong
+8ad4	label	TBL_ISC_DASHPOT_GAIN_VS_COOLANT_8AD4	Dashpot gain vs $B1/32 (0x91..0x80)	confirmed
+8adc	label	TBL_ISC_AFTERSTART_IAT_8ADC	LIB_INTERP1D_U8 over (IAT-0x80)*16 -> initial 2C7B	strong
+8ae5	label	TBL_ISC_AFTERSTART_IAT_DECAY_8AE5	Decay of 2C7B vs IAT at start $B6	strong
+8aee	label	TBL_ISC_AIR_OFFSET_VS_COOLANT_8AEE	U16 8 points vs coolant (8AEE if $53.3, 8AFE else) -> 2C5A	strong
+8b0e	label	TBL_ISC_BASE_FLOW_C_8B0E	U16 8 points vs coolant (8B0E if $53.3, 8B1E else) -> 2C77	strong
+8b2e	label	TBL_ISC_BASE_FLOW_A_8B2E	U16 8 points vs coolant -> 2C73	strong
+8b3e	label	TBL_ISC_BASE_FLOW_B_8B3E	U16 8 points vs coolant -> 2C75	strong
+8b4e	label	TBL_IDLE_TARGET_DEFAULT_VS_ECT_8B4E	STEP32 target/8 vs coolant (0xE6..0x54 = 1840..672 rpm) -> 2CB1 / 8-pt curve vs coolant (step 0x20): E6 E6 DA A0 80 60 54 54 -> 2CB1 (x8 = idle target rpm, ~1840 cold to ~670 hot)	strong
+8b56	label	TBL_IDLE_TARGET_A_VS_ECT_8B56	STEP32 target/8 vs coolant -> 2CAF / 8-pt curve vs coolant: E6 E6 DA A0 80 60 54 54 -> 2CAF (used when $58.7 and A/C not allowed)	strong
+8b5e	label	TBL_IDLE_TARGET_B_VS_ECT_8B5E	STEP32 target/8 vs coolant (0x9A..0x50 = 1232..640 rpm) -> 2CB0 / 8-pt curve vs coolant: 9A 9A 8D 73 63 57 50 50 -> 2CB0 (used when $58.6)	strong
+8b66	label	TBL_IDLE_THRESHOLD_OFS_8B66	STEP32 vs coolant, /4 added to target/32 -> 2CB2	confirmed
+8b6e	label	TBL_ISC_DASHPOT_DEADBAND_VS_RPM_8B6E	LIB_INTERP1D_U8 over (rpm clamp 0x800)-0x200 -> 2C93	confirmed
+8b75	label	TBL_ISC_DASHPOT_GAIN_VS_RPM_8B75	LIB_INTERP1D_U8 via GET_DE_NORMALIZED -> 2C94	confirmed
+8b83	label	TBL_ISC_RPM_ADDER_MAX_8B83	LIB_INTERP1D_U8 via GET_DE_NORMALIZED -> limit of 2C5D	confirmed
+8b91	label	TBL_ISC_OVERSPEED_STEP_8B91	Step vs (rpm-target clamp 0x200 -0x40)*4 -> 2C99	confirmed
+8b99	label	CAL_PURGE_START_DELAY_8B99	Purge start delay (x65 ms) when A/C not allowed (=1)	strong
+8b9a	label	CAL_PURGE_START_DELAY_AC_8B9A	Purge start delay (x65 ms) when A/C allowed $7A.7 (=1)	strong
+8b9b	label	CAL_PURGE_RAMP_START_8B9B	Purge ramp factor start value 2CD3 (=0)	strong
+8b9c	label	CAL_PURGE_RAMP_STEP_8B9C	Purge ramp increment per 65 ms (=0x1B)	strong
+8b9d	label	CAL_PURGE_O2CORR_MAX_8B9D	u16 upper O2-correction limit for purge window (=0x07F8, 1.0=0x400)	strong
+8b9f	label	CAL_PURGE_O2CORR_MIN_8B9F	u16 lower O2-correction limit for purge window (=0x0000)	strong
+8ba1	label	CAL_PURGE_O2CORR_HYST_8BA1	u16 hysteresis of purge O2 window (=0x0200)	strong
+8ba3	label	CAL_PURGE_REDUCTION_MAX_8BA3	Maximum purge reduction 2CD4 (=0xFF)	strong
+8ba4	label	CAL_PURGE_REDUCTION_STEP_8BA4	Purge reduction step per 16 ms (=2)	strong
+8ba5	label	CAL_PURGE_RAMP_HOLD_8BA5	Ramp hold count 2CD6 after enable (=0)	working
+8ba6	label	CAL_PURGE_HOLDOFF_8BA6	Purge hold-off 2CD7 reload while idle state $74.4 clear (=0, x262 ms)	working
+8ba7	label	CAL_PURGE_FIXED_STEPS_8BA7	Fixed purge on-steps (of 25) when 0124/0125 nonzero (=3)	working
+8ba8	label	TBL_PURGE_BARO_FACTOR_8BA8	4-pt factor vs BARO ($B7-0x6D)*8: 80 80 80 80 (0x80=x1.0, compensation disabled)	strong
+8bae	label	MAP_PURGE_DUTY_A_8BAE	11x8 purge duty map (rows load ($BD-0x200)>>8, cols rpm ($DE-0x200)/512), header 0A 07 at 8BAC; used when $53.3 set; col0 (idle) = 0	strong
+8c08	label	MAP_PURGE_DUTY_B_8C08	11x8 purge duty map, same axes as 8BAE, used when $53.3 clear	strong
+8c60	label	CAL_EGR_STUCK_TIME_8C60	EGR stuck-detection timer reload (0x25 x 32.8 ms ~ 1.2 s)	strong
+8c61	label	CAL_EGR_STUCK_ERR_8C61	Position error threshold for stuck detection (0x33 ADC counts)	strong
+8c62	label	CAL_EGR_MOVE_THRESH_8C62	Position movement that clears stuck suspicion (0x1A counts)	strong
+8c63	label	CAL_EGR_ECT_START_8C63	Coolant ($B1) where EGR factor starts rising (0x98)	strong
+8c64	label	CAL_EGR_ECT_FULL_8C64	Coolant ($B1) where EGR factor is full (0xA0)	strong
+8c65	label	CAL_EGR_ECT_FACTOR_MAX_8C65	Full EGR coolant factor (0x80 = 1.0)	strong
+8c66	label	CAL_EGR_TIPIN_DTPS_8C66	TPS rise per sample (x2 samples) that triggers EGR tip-in reduction (0x10)	strong
+8c67	label	CAL_EGR_TIPOUT_DTPS_8C67	TPS fall per sample (x2 samples) that triggers EGR tip-out cut (0x10)	strong
+8c68	label	CAL_EGR_TIPIN_FACTOR_8C68	EGR transient factor during tip-in (0x40 = 0.5)	strong
+8c69	label	CAL_EGR_TIPOUT_FACTOR_8C69	EGR transient factor during tip-out (0x00 = EGR cut)	strong
+8c6a	label	CAL_EGR_TIPIN_HOLD_8C6A	Tip-in hold count (0x1B x 4.1 ms)	strong
+8c6b	label	CAL_EGR_TIPOUT_HOLD_8C6B	Tip-out hold count (0x3E x 4.1 ms)	strong
+8c6e	label	MAP_EGR_TARGET_A_8C6E	12x11 EGR target-lift map (rows load ($BD-0x300)>>8, cols rpm ($DE-0x200)/512), header 0B 0A at 8C6C, max 0xC0; used when $53.3 set	strong
+8cf4	label	MAP_EGR_TARGET_B_8CF4	12x11 EGR target-lift map, same axes, used when $53.3 clear	strong
+8d78	label	CAL_PRC_DURATION_8D78	PRC solenoid duration after hot start (0x39 x ~2 s ~ 114 s)	strong
+8d79	label	CAL_AC_ON_DELAY_A_8D79	A/C relay on-delay (x8.2 ms) when $53.3 (=9)	strong
+8d7a	label	CAL_AC_ON_DELAY_B_8D7A	A/C relay on-delay when $58.6 (=8)	strong
+8d7b	label	CAL_AC_ON_DELAY_C_8D7B	A/C relay on-delay otherwise (=8)	strong
+8d7c	label	CAL_AC_OFF_DELAY_A_8D7C	A/C relay off-delay (x8.2 ms) when $53.3 (=0x0E)	strong
+8d7d	label	CAL_AC_OFF_DELAY_B_8D7D	A/C relay off-delay when $58.6 (=9)	strong
+8d7e	label	CAL_AC_OFF_DELAY_C_8D7E	A/C relay off-delay otherwise (=9)	strong
+8d7f	label	CAL_AC_AFTERSTART_INHIBIT_8D7F	A/C inhibit after cranking (0x0C x 262 ms ~ 3.1 s)	strong
+8d80	label	CAL_AC_LOAD_CUT_8D80	A/C cut retrigger time (x65 ms) while $53.5 and an electrical-load switch active and not $51.2 (=1)	working
+8d81	label	CAL_AC_TIPIN_CUT_8D81	A/C cut after throttle passes $4F.3 threshold in gear ($58.7/6) (0x14 x 262 ms ~ 5.2 s)	strong
+8d82	label	CAL_AC_LAUNCH_WINDOW_8D82	Window after leaving idle in which a throttle step triggers the launch cut (6 x 32.8 ms)	strong
+8d83	label	CAL_AC_LAUNCH_CUT_A_8D83	Launch A/C cut time when $53.3 (=0)	strong
+8d84	label	CAL_AC_LAUNCH_CUT_B_8D84	Launch A/C cut time (x262 ms) when $53.3 clear (=8)	strong
+8d85	label	CAL_AC_OVERHEAT_CUT_8D85	A/C cut time when fan temperature $4B.2 high (0xFF x 262 ms ~ 67 s)	strong
+8d86	label	CAL_AC_OVERHEAT_REARM_8D86	Re-arm delay after overheat cut (0x14 x 262 ms)	strong
+8d87	label	CAL_VRIS_OVERRIDE_TIME_8D87	VRIS_OVERRIDE_TIMER_2CD8 reload (=1)	working
+8d88	label	CAL_FAN2_AC_OPTION_8D88	Nonzero = fan2 follows A/C relay (=0 here, $5D.1 does the same)	working
+8d89	label	CAL_FAN_ON_DELAY_8D89	Fan relay on-delay after request edge (0x0A x 8.2 ms)	strong
+8d8a	label	CAL_FAN_OFF_DELAY_8D8A	Fan relay off-delay (7 x 8.2 ms)	strong
+8d8d	label	TBL_VRIS_STATE_8D8D	3x7 VRIS state table (rows throttle $4F.6/$4F.7, cols rpm band from $41): hi nibble = state (1=VRIS1, 3=both)	strong
+8e10	label	CAL_IDLE_TPS_DEFAULT_8E10	Default learned idle TPS 0xBE	strong
+8e11	label	CAL_COOLANT_FAILSAFE_8E11	Coolant substitute 0x90 when sensor faulty (2CBB)	strong
+8e12	label	CAL_SYNC_TIMEOUT_EDGES_8E12	Init value of ENGINE_SYNC_TIMEOUT_COUNTER_E2 (0x1A) / 0x1A crank edges allowed without valid cam edge	confirmed
+8e13	label	CAL_CRANK_TIMEOUT_TICKS_8E13	0x0B main-loop ticks without crank edge while cranking -> crank fault	confirmed
+8e14	label	CAL_CAM_EDGES_NO_CRANK_8E14	TIC2 edge limit for fault 7C.2/7C.6 (6) / 0x06 cam edges without crank edge -> crank fault	confirmed
+8e15	label	CAL_START_BLANKING_8E15	0x18 start blanking reload of E5	confirmed
+8e16	label	CAL_AUX_CHECK_WINDOW_8E16	0x12 crank edges per aux pulse plausibility window	confirmed
+8e17	label	CAL_AUX_MIN_PULSES_8E17	0x0F minimum aux (FFD2) pulses per window	confirmed
+8e18	label	CAL_CAM_EDGES_AFTER_START_8E18	0x03 cam edges required after start before releasing PORT_1002.7	confirmed
+8e19	label	CAL_ENGINE_STOP_TIMEOUT_8E19	Engine stopped after this many 131 ms ticks without crank event (12 = 1.57 s)	confirmed
+8e1a	label	CAL_AFTER_START_TIME_8E1A	0x0A reload of AFTER_START_TIMER_019E	confirmed
+8e1b	label	CAL_FIXED_SPARK_COUNT_8E1B	Number of fixed-reference sparks after start/resync (2)	strong
+8e1c	label	CAL_DWELL_PERIOD_FACTOR_8E1C	Running dwell = EF*0xC0/256 (max fraction of period)	strong
+8e1d	label	CAL_DWELL_CRANK_FACTOR_8E1D	Cranking dwell = E9*0x80/256	strong
+8e1e	label	CAL_IGN_STALL_TIMEOUT_8E1E	Stall timeout reload (0x50 slow ticks)	strong
+8e1f	label	CAL_DWELL_LOWRPM_OFFSET_8E1F	Low-rpm dwell offset (*8 ticks)	working
+8e20	label	CAL_DWELL_MAX_CRANK_8E20	Max cranking dwell (<<6 = 0x1800 ticks), also init of 2C3F	strong
+8e21	label	CAL_LATE_SPARK_MARGIN_8E21	If 2C02 <= 8E22-8E21 spark is scheduled from event B (71.7)	strong
+8e22	label	CAL_SPARK_ADVANCE_FIXED_8E22	Advance value (0x49) equal to crank event B, used as fixed/cranking timing / Fixed advance used at start / unsynced (2C3A=FF), 0x49	strong
+8e23	label	CAL_KNOCK_RETARD_SENSOR_FAIL_8E23	Knock retard used when knock sensor faulted (7C.4), capped / Retard limit when knock control disabled with sensor fault $7C.4, 0x05	strong
+8e24	label	CAL_SPARK_LATENCY_ALTREF_8E24	Replaces table 8560 in 6E.0 mode	working
+8e25	label	CAL_ISC_ONTIME_MAX_8E25	Max ISC on-time 0x0801 (>=period 0x800 = 100%)	strong
+8e27	label	CAL_ISC_ONTIME_MIN_8E27	Min ISC on-time 0x019A (~20 percent)	strong
+8e29	label	CAL_EGR_VAC_SERVO_8E29	EGR vacuum (open) servo params: full-on error 0x78, deadband 0x02, min duty u16 0x07D0 (x2 of 25000)	strong
+8e2d	label	CAL_EGR_VENT_SERVO_8E2D	EGR vent (close) servo params: full-on error 0x14, deadband 0x02, min duty u16 0x07D0	strong
+8e31	label	CAL_PURGE_DUTY_CLAMP_8E31	Clamp [max FF, min 00] for PURGE_DUTY_2CCF	confirmed
+8e33	label	TBL_IAT_DENSITY_8E33	8 x u8 (STEP32) IAT density factor BD..46, 0x80 at ~index 3	strong
+8e3b	label	TBL_ISC_IAT_FACTOR_8E3B	STEP32 over IAT $B5 -> 2C5C (0x29..0x8F)	strong
+8e43	label	TBL_BARO_FACTOR_8E43	u8 table vs (BARO-0x6D)x16: 00,0F,28,3D,57,6B,80,94..	strong
+8e4b	label	TBL_ISC_FACTOR_VS_B7_8E4B	LIB_INTERP1D_U8 over ($B7-0x6D)*16 -> multiplier for base flows (0xA1 falling to 0x7C, voltage-compensation shape)	working
+8e53	label	TBL_DWELL_VS_BATTERY_8E53	11 pts, axis B8 0x53..0xF3 step 0x10, values C0..4E (<<5 ticks)	strong
+8e5e	func	RESET_ENTRY	Reset/cold start: SP=$2EFF, INIT_1 regs, clear RAM $0020-$01FF and ext RAM $2C00-$2FFF (watchdog kicks), set SELFTEST_RESET_MARKER_2CF5=A5 if $0000-$001F hold AA55 pattern, KAM check, ADC/mux init, INIT_05..INIT_13, clear TFLG1/2, fall into MAIN_LOOP_START	confirmed
+8e79	label	CLEAR_RAM_0020_01FF_LOOP	Clears internal RAM 0x0020-0x01FF at every reset (0x0000-0x001F = keep-alive area preserved)	confirmed
+8e8c	label	CLEAR_RAM_2C00_2FFF_LOOP	Clears external SRAM 0x2C00-0x2FFF, kicking the external watchdog every 512 bytes	confirmed
+8efd	label	MAIN_LOOP_START	Main loop head: reset SP, clear MAIN_LOOP_ALIVE_CNT_8F, COP+register self-check, KAM check, event tasks from TASK_FLAGS_39, RPM band flags, then every TCNT[15:12] change (8.192 ms) fixed task list + binary slot dispatch	confirmed
+8f15	label	TASK_GROUP_FLAG_04	Tasks run when TASK_FLAGS_39 bit2 is set by A19D (one TIC1 edge type, once per 120 deg): ccc1,cbfc,cf14,d033,d177,cecc,d197,ccea,cd2c	strong
+90a1	label	SCHED_SLOT_TABLE_90A1	9-entry slot table; slot k (number of trailing ones of SCHED_TICK_COUNTER_86) runs every 2^(k+1) x 8.192 ms (slot8 every 256 ticks = 2.1 s)	confirmed
+90b3	func	SCHED_SLOT0_16MS_90B3	Scheduler slot 0, every 16.4 ms: a755,aa08,aac8,ba72,cc7a,cc87,ce33,ce5c,ce5d,cffe,d00b,d09a,d122,d164,dcaa,dce7,dd00,ee0a,ef1d,efb5 and f511 unless SPECIAL_MODE_2CF6=A5	confirmed
+90fa	func	SCHED_SLOT1_33MS_90FA	Scheduler slot 1, every 32.8 ms: a81d, CALC_LOAD_LIMIT_VS_RPM_9CEC, ac6d..e5b9 and f161,f1de,f1e5,f344,f38c unless SPECIAL_MODE_2CF6=A5	confirmed
+9141	func	SCHED_SLOT2_66MS_9141	Scheduler slot 2, every 65.5 ms: aeb7 (variant coding),a8b5,aa58,a990,ac93,e485,e593,e2d9,ec17,f9bd and f504,f5ba unless SPECIAL_MODE_2CF6=A5	confirmed
+916d	func	SCHED_SLOT3_131MS_916D	Scheduler slot 3, every 131 ms: CHECK_ENGINE_STOPPED_98E7, b4c8, a429, c270, ef7e	confirmed
+917d	func	SCHED_SLOT4_262MS_917D	Scheduler slot 4, every 262 ms: PROCESS_TEMP_AND_MUX_SENSORS_9D41, CALC_AIR_DENSITY_CORR_9CFB, ab92..ac11, CHECK_MUX1_INPUT_RANGE_9E32, bd5f..f157	confirmed
+91ba	func	SCHED_SLOT5_524MS_91BA	Scheduler slot 5, every 524 ms: a90e,ac26,ac57,c203,baae,bebe,c02f,c336,ce1b,e35b,e38a,eaab,ef8c	confirmed
+91e2	func	SCHED_SLOT6_EMPTY_91E2	Scheduler slot 6 (every 1.05 s): empty RTS	confirmed
+91e3	func	SCHED_SLOT7_EMPTY_91E3	Scheduler slot 7 (every 2.1 s): empty RTS	confirmed
+91e4	func	SCHED_SLOT8_2S_91E4	Scheduler slot 8 (every 256 ticks = 2.1 s): CALC_BARO_CORR_FACTOR_9D28, ed70 (baro-based value 2cd2)	confirmed
+91eb	func	DISPATCH_RTI_TIMED_TASKS_91EB	Polled many times per loop: consumes RTI_TASK_FLAGS_3B/3C bits set by ISR_RTI and calls periodic tasks (3C.0 8ms: O2 sensors af7a,afcd,b0ae; 3B.0 8ms: ae8a,bcdf,d1df; 3B.1 16ms: d0ea,ce94; 3B.2 33ms: f14d; 3B.3 66ms: d118,ed45,f5a7; 3B.4 131ms: b219,db22; 3B.5 262ms: bd01,bd0f,f11a,ed66; 3B.6 524ms: db2e,bd19; 3B.7 1s: none; 3C.1 2s: b29a,f382,bd69)	confirmed
+9295	func	ISR_TOF_9295	Timer overflow ISR (every 65536 x 2us = 131 ms): clears TOF, calls af09 (vehicle speed window: every 5 TOF sums VSS pulse counts into VEHICLE_SPEED_PULSES_10A), sets 3A.7	confirmed
+92a1	func	ISR_CUSTOM_TIMER_FFD2_92A1	Custom vector FFD2 (TFLG2 bit1, enabled by TMSK2 bit1): handler a3ab counts edges in e8 while port 1002 bit7 set and e5=0; if fault 7C.2 set clears e1/e3 and decrements ENGINE_SYNC_TIMEOUT_COUNTER_E2, 0 => fault 7C.3	strong
+92b0	func	ISR_CUSTOM_TIMER_FFD4_92B0	Custom vector FFD4 (TFLG2 bit2, enabled by TMSK2 bit2): handler db8f copies MCU_PORT_1031 bit1 into 73.1	strong
+92bf	func	ISR_TOC5_92BF	TI4/O5 vector (PACTL I4/O5=0 so OC5): clears I4/O5F, calls eaf1 which generates a pulse train on PA3/OC5	confirmed
+92ce	func	ISR_TOC1_IGNITION_92CE	TOC1 ISR: clears OC1F; if PA7 (OC1 pin) low calls d7f6 else d9e8,d888,d9a1,d908 (ignition dwell/spark scheduling on PA7)	strong
+92f2	func	ISR_TIC3_VSS_92F2	TIC3 ISR (PA0): clears IC3F, calls af38: debounced (>=1.5 ms) vehicle speed pulse counter into 010D, toggles capture edge	strong
+9301	func	ISR_TIC2_9301	TIC2 ISR (PA1): clears IC2F, calls a3e1: toggles EDG2 edge, counts edges in e3 (fault 7C.2/7C.6 if too many without TIC1), decrements e6 (second engine signal, cam/G candidate)	strong
+9310	func	ISR_RTI_9310	RTI ISR every 4.096 ms: masks RTI, CLI, ADC/mux scan, event age counters, b792, ed8a, d40b; RTI_TICK_87 counter; odd ticks set 3C.0 (and 3C.1 every 488 ticks = 2 s), even ticks set 3B.0 plus 3B.k for lowest set bit k of counter (3B.k every 2^(k+1) ticks)	confirmed
+9397	func	ISR_TIC1_ENGINE_POS_9397	TIC1 ISR (crank/engine position, every edge = 60 deg crank): corrected capture -> F3, sync/phase (a19d), period (a014), services pending OC1, injection dispatch b4f2, sets TASK_FLAGS_39 by phase (bit7 phase0=720deg, bit6 phase0/6=360deg, bit5 and bit3 even phases=120deg)	confirmed
+9426	func	INIT_1	Register init after reset: OPTION=A3, INIT=01, HPRIO PSEL=TIC1, PIA (DDRA=00, DDRB=BF, PB preset 2F), port/DDR setup, timers (TCTL1=03, TCTL2 IC1/IC2 both edges, IC3 opposite of PA0 level), SPI master, PWM (ch1/ch2 40 Hz, ch3+4 16-bit 25 Hz), SCI regs, PTM IC7 all 3 timers single-shot ext clock outputs enabled	confirmed
+955a	func	SERVICE_COP_AND_VERIFY_REGS_955A	Every main loop: COP service 55/AA to COPRST, hangs (COP reset) if OPTION/INIT/$1058/OPT2/CONFIG/SCBDH/SCBDL changed, re-asserts TCTL1/TCTL2/TMSK1=8F/TMSK2=C6/ports/PIA/PWM/PTM config; PWEN=0 when SPECIAL_MODE_2CF6=A5	confirmed
+96a4	func	CHECK_KEEP_ALIVE_RAM_96A4	Was INIT_03; validates keep-alive RAM (0x0000=5AA5, complement pairs 0x02-0x19, 0x1A/0x1C pair in range 8A5C..8A5A); on failure reloads defaults (learned idle TPS=8E10, trims 0x80, 0x1C=0x0200) and sets marker 5AA5; also called every main loop	confirmed
+9724	func	DEFAULT_ISR_TRAP	BRA * endless loop; unused vectors land here (watchdog will reset)	confirmed
+9740	func	INIT_05	Engine/sensor state init: ENGINE_OP_STATE_67=stopped, periods FFFF, phase 0x0B, sync counters from 8E12/8E15/8E18, port 1002 bits7/1 set, variant coding (aeb7), IC3 inputs -> MODE_FLAGS_53/54, PIA PA/1031.3/PB6 -> DIGITAL_INPUTS_55/56, initial sensor processing (temps, airflow, TPS), idle-TPS learn init, initial cal copies	confirmed
+98e7	func	CHECK_ENGINE_STOPPED_98E7	Every 131 ms: increments CRANK_EVENT_TIMEOUT_DD (cleared on each TIC1 period update); if > CAL 8E19 (12 = 1.57 s) declares engine stopped: ENGINE_OP_STATE_67=1, periods FFFF, speed 0, phase reset, sync flags cleared, IC1/IC2 both edges, recompute load chain	confirmed
+9983	func	KICK_WATCHDOG_IF_MAIN_LOOP_ALIVE_9983	Called from ADC scan (every 8.2 ms): increments MAIN_LOOP_ALIVE_CNT_8F and toggles external watchdog only while it is < 12 (main loop cleared it within ~98 ms)	confirmed
+998e	func	WATCHDOG_KICK_PIA_PB7	Toggles IC4 PIA Port B bit7 (PB7 -> R30 -> A20 -> MP611/SE134 reset path): external watchdog strobe	strong
+99a4	label	MUX_SELECT_TABLE_8	8 TC4051 (IC13) select values 00..E0 written to MCU_PORT_1033 bits7..5 (mux channel X0..X7)	confirmed
+99ac	func	UPDATE_ADC_MUX_SCAN	Every RTI (4.1 ms), alternating phases: phase A = 8-channel conversion (ADCTL=50) -> ADC_RESULT_BUF_0..6 + current mux channel into ADC_MUX_BUF[sel/16] (X7 stored to A9 like X3); phase B = extra battery sample (mux X3, ADCTL=07) when engine stopped, then advance mux select	confirmed
+9a41	label	MUX_SELECT_TABLE_7	Mux select table used at init (00..C0, channels X0..X6)	confirmed
+9a48	func	INIT_ADC_MUX_SCAN	Init: one full conversion of AN0..AN6 and all mux channels X0..X6 into A3..AF, then select X0	confirmed
+9ad7	func	CALC_AIRFLOW_FROM_AFM_9AD7	AFM ADC0 10-bit: <0x29 => fault 7D/7C.7 and limp-home airflow = CAL 8057/8059 x variant factor x rpm; else clamp 0x40..0x3FF, inverse-square table 9B75 (mantissa/exponent, jumps into LSRD chain) -> AIRFLOW_RATE_BB	strong
+9b6d	label	AFM_EXPONENT_JUMP_TABLE_9B6D	4 BRA instructions used as RTS targets to apply 7/5/3/1 right shifts after the AFM mantissa lookup	confirmed
+9b75	label	TBL_AFM_INV_SQUARE_9B75	32 words (index 0x40..0x7F of normalised AFM voltage, base X=9AF5) mantissa table ~1/V^2, F5C3..3E6A; exponent applied by LSRD chain 9B63-9B69	strong
+9bf7	func	CALC_AIR_CHARGE_9BF7	AIR_CHARGE_RAW_BF = (AIRFLOW_RATE_BB x ENGINE_PERIOD_CURRENT_E9)>>16 x variant factor (5C: 5.6/7.0/7.58), saturating; run every 120 deg (TASK_FLAGS_39 bit3)	strong
+9c2e	func	CALC_ENGINE_LOAD_9C2E	Filters AIR_CHARGE_RAW_BF into C1 (coef TBL 8194 vs rpm) and C3 (coef 81A2/81B0 by MODE_FLAGS_53.3), ENGINE_LOAD_BD = max(C1,C3) (CAL 8060=0) limited by LOAD_LIMIT_C9 x AIR_DENSITY_CORR_CD; C5 slow filter (CAL 8061); C7/C8 = +/- load change x8; engine stopped => CAL 8062 default	strong
+9cec	func	CALC_LOAD_LIMIT_VS_RPM_9CEC	LOAD_LIMIT_C9 = TBL 815C[rpm] x 32 (max air charge vs engine speed)	strong
+9cfb	func	CALC_AIR_DENSITY_CORR_9CFB	IAT_DENSITY_FACTOR_CB = TBL 8E33[IAT_B5]; AIR_DENSITY_CORR_CD ~= CB x BARO_FACTOR_CC / 128 (polynomial approx, 0x80 = 1.0)	strong
+9d28	func	CALC_BARO_CORR_FACTOR_9D28	BARO_FACTOR_CC = TBL 8E43[(clamp(BARO_B7,0x6D..0xDD)-0x6D)x16], 0x80 at BARO_B7=0xCD	strong
+9d41	func	PROCESS_TEMP_AND_MUX_SENSORS_9D41	Range checks + conversion of mux inputs: X4 -> COOLANT_TEMP_B1 (NTC table 9E22, fault 7F.0 default raw 4C), start latch B4; X5 -> FAN_TEMP_SENSOR_RAW10_B2 (fault 7F.5); X6 -> IAT_B5 (fault 7F.1 default raw 79), latch B6; X2 -> BARO_B7 (fault 7F.3, default CD); X3 -> BATTERY_VOLTAGE_B8	strong
+9e22	label	TBL_NTC_TEMP_9E22	16-entry NTC thermistor linearisation (header 9E1F = F3,03,10), FF (hot, low voltage) .. 00 (cold); used for coolant (X4) and intake air (X6) / 16 pt NTC linearisation (header F3 03 10 at 9E1F): FF D6 B0 98 88 7B 6E 63 5A 50 46 3E 35 28 18 00, shared by coolant B1 and IAT B5	strong
+9e32	func	CHECK_MUX1_INPUT_RANGE_9E32	Plausibility of mux X1 (A5): outside 0x40..0xC0 (1.25-3.75 V) twice in a row sets fault 7C.4; value not used otherwise	confirmed
+9e4f	func	UPDATE_TPS_9E4F	Was INIT_06 (also runs every 8 ms in main loop): ADC1 TPS range 5..F4 else fault 7F.2 (forced full scale); TPS_RAW10_CE (prev D0), TPS_8BIT_D2 (prev D3), TPS_DELTA_D4 (0x80 = no change, prev D5), IDLE_TPS_LEARNED_8BIT_D6 = KAM 0x0003/4	strong
+9ea7	func	LEARN_IDLE_TPS_9EA7	Debounces idle switch (55.1 -> 3D.0, counter DC, limits CAL 8034); when idle, rpm<3000, VSS<=CAL 803E, not cranking and TPS steady (<CAL 8038) averages 2^CAL803C TPS samples, keeps minimum in D7 and updates KAM 0x0003 (clamped CAL 803A..803B) and step value 0x0005; TEST input 55.7 resets to default 8E10	strong
+a014	func	UPDATE_ENGINE_PERIOD_FROM_CAPTURE_A014	From corrected TIC1 capture: event A (5A.7) -> ENGINE_PERIOD_CURRENT_E9 = 2 x delta (us per 120 deg crank; FFFF if age>=24 RTI ticks), optional averaging at >=2000 rpm, ENGINE_PERIOD_X3_MINUS_500_132; event B -> EF/F1; clears stop timeout DD and 3D.6, sets 5B.3	confirmed
+a09e	func	CALC_ENGINE_SPEED_SCALE_FROM_PERIOD_A09E	ENGINE_SPEED_DE = 20480000 / ENGINE_PERIOD_CURRENT_E9 (= rpm x 1.024, 512 = 500 rpm; period clamped >= 0x800) via table a0dd (80000/x) and computed LSRD return; every 120 deg	confirmed
+a0d6	label	SPEED_SHIFT_CHAIN_A0D6	4 LSRD + STD $DE + RTS; computed return target applying the exponent of the speed reciprocal	confirmed
+a0dd	label	TBL_RECIP_80000_A0DD	9 words 80000/x for x=8..16 (270F,22B8,1F3F,1C68,1A0A,1809,1652,14D5,1387) used for engine-speed reciprocal	confirmed
+a0ef	func	UPDATE_IGN_MODE_AND_SYNC_A0EF	Every 8 ms: port 1002 bit1 = rpm<500 (RPM_FLAGS_43.4 clear); port 1002 bit7 (ignition fail-safe/bypass mode candidate, mirrored in 6E.0) set on low rpm, sync faults 7C.3/7C.6, 5A.2/5A.4, TEST input or CAL 8032, cleared when synchronised; starter edge (55.0) below 500 rpm reloads sync counters and phase	working
+a19d	func	UPDATE_ENGINE_SYNC_AND_PHASE_A19D	TIC1 (PA2) handler core: toggles IC1 edge (both edges captured), samples IC2/PA1 cam level, advances ENGINE_PHASE_0_11_E0 mod 12, acquires sync on cam transitions (cam low->phase 0, cam high->phase 6), verifies cam edges at phase 0/6 every cycle, sets sync error bits 5A.2/5A.4, reload/decrement sync timeout E2 -> 7C.08 on loss	confirmed
+a3ab	func	HANDLE_AUX_PULSE_FFD2_A3AB	Called from custom vector FFD2 ISR (TFLG2 bit1): counts pulses in E8 while PORT_1002.7 asserted and start blanking E5 expired; if 7C.04 clears E1/E3 and (not synced, engine not stopped, 6E.1 clear) decrements E2 -> 7C.08 on expiry	strong
+a3e1	func	HANDLE_CAM_EDGE_TIC2_A3E1	TIC2 (PA1 cam signal) handler: toggles IC2 edge sense (both edges), decrements E6, counts E3 = cam edges since last crank edge; E3>=CAL 8E14 (6) => crank signal missing: sets 7C.40 (or 7C.04 when PORT_1002.7 asserted)	confirmed
+a429	func	CHECK_CRANK_SIGNAL_TIMEOUT_A429	While starter input 55.01 active, counts main-loop ticks without crank edge in E1 (sat at CAL 8E13=11); at limit sets 7C.04 (if 6E.1) else 7C.40 = no crank signal during cranking	strong
+a449	func	UPDATE_START_BLANKING_A449	Decrements start blanking counter E5; while E5!=0 or 6E.1 clear keeps aux-pulse plausibility counters E7/E8 at 0	confirmed
+a45e	func	UPDATE_RPM_THRESHOLD_FLAGS_43_47	Hysteresis comparators of 8-bit engine speed (ENGINE_SPEED_DE*8>>8, 31.25 rpm/count) against CAL pairs 806B..80BA and RAM 2CB2 -> bit flags 43..47 (bit set when rpm>=thr, cleared when rpm<thr-hyst); run on crank events at low rpm and on stall	confirmed
+a71e	func	UPDATE_REV_LIMIT_FLAGS_3F	rpm hysteresis flags: 3F.01 = rpm >= REV_LIMIT_RPM_FF (hyst 0, over-rev fuel cut reason 2 in bb7e), 3F.02 = rpm >= CAL 8077 (0x90=4500 rpm, used with vehicle speed limiter)	strong
+a755	func	UPDATE_RPM_THRESHOLD_FLAGS_40	rpm hysteresis flags 40.01..40.40 (thr 1500,1000,5250,2750,3750,4750,5750 rpm) and 42.04 (>=1000 rpm) from CAL 807F..80B8	confirmed
+a81d	func	UPDATE_RPM_THRESHOLD_FLAGS_41	rpm hysteresis flags 41.01..41.20 (thr 500,1875,2687,3250,4250,6250 rpm) from CAL 80BB..80C6; 41 read as a band set by f161	confirmed
+a8b5	func	UPDATE_IDLE_RPM_FLAGS_42	42.01 = rpm >= IDLE_RPM_THRESHOLD_2CB2 (hyst CAL 806A); 42.02 = rpm >= idle target (2CAA/32)+CAL 806C, cleared only when below and stop-delay 0105 expired (0105 reloaded with CAL 8063 while rpm>=CAL 806D)	strong
+a90e	func	UPDATE_COOLANT_TEMP_FLAGS_48_4A	LIB_HYST_THRESHOLD_BITS on COOLANT_TEMP_B1 with 8 (thr,hyst) pairs each: TBL 80C7 -> 48, TBL 80D7 -> 49, TBL 80E7 -> 4A	confirmed
+a940	func	UPDATE_LOAD_FLAGS_A940	8-bit load (ENGINE_LOAD_BD>>5) hysteresis flags 4C.02 (>=0x1A), 4C.08 (>=0x32), 4D.02 (>=0xFF, effectively disabled); called after each speed recalculation	confirmed
+a990	func	UPDATE_LOAD_FLAG_4D01	4D.01 = load8 >= LOAD_THR_RPM_0103 (rpm table 8178), hyst CAL 8102	confirmed
+a9b0	func	UPDATE_LOAD_FLAG_4C04	4C.04 = load8 >= LOAD_THR_RPM_0102 (rpm table 814E), hyst CAL 8100	confirmed
+a9d0	func	UPDATE_LOAD_FLAGS_4C01_4C10	4C.01 = load8 >= LOAD_THR_RPM_0100 (rpm table 8140, hyst 80FF); 4C.10 = load8 >= LOAD_THR_RPM_0101 (rpm table 816A, hyst 8101)	confirmed
+aa08	func	UPDATE_LOAD_FLAGS_4C20_4C80	load8 hysteresis flags 4C.20 (>=0x36), 4C.40 (>=0x19), 4C.80 (>=0x6F) from CAL 8109..810E	confirmed
+aa58	func	UPDATE_AIRFLOW_FLAGS_4E	8-bit airflow (AIRFLOW_BB>>4, sat) hysteresis flags 4E.02 (>=0xA0), 4E.08 (>=0x3C), 4E.10 (>=0xB4), 4E.40 (>=0x50) from CAL 810F..8116	confirmed
+aac8	func	UPDATE_THROTTLE_FLAGS_4F	Throttle opening above learned closed position (TPS_8BIT_D2 - TPS_CLOSED_8BIT_D6, >=0) hysteresis flags 4F.01 (>=0104=0x85 WOT), 4F.04 (>=0x28), 4F.08 (>=0x99), 4F.10 (>=0x43), 4F.20 (>=0x06 off-idle), 4F.40 (>=0 always), 4F.80/4F.02 (>=0x85)	strong
+ab92	func	UPDATE_IAT_FLAGS_50	LIB_HYST_THRESHOLD_BITS on INTAKE_AIR_TEMP_B5 with TBL 8126 (4 pairs) -> flags 50.01..50.08	confirmed
+aba6	func	UPDATE_TEMP_A0_FLAGS_4B	8-bit value of TEMP_SENSOR_A0_RAW10_B2 (>>2) vs 4 state-dependent threshold pairs 80F7..80FE: 4B.0..3 set when value <= thr (low voltage = hot NTC), released above second byte	confirmed
+abfd	func	UPDATE_BARO_FLAGS_51	LIB_HYST_THRESHOLD_BITS on BARO_PRESSURE_B7 with TBL 812E (3 pairs AC/BA/8D, hyst 3) -> flags 51.01..51.04 (altitude bands)	strong
+ac11	func	UPDATE_VEHICLE_SPEED_FLAGS_52	LIB_HYST_THRESHOLD_BITS on VEHICLE_SPEED_COUNT_010A with TBL 8134 (6 pairs) -> flags 52.01..52.20; 52.01 (>=0xCB) is the vehicle speed limiter fuel-cut condition in bb7e	strong
+ac26	func	CALC_FUEL_CUT_RPM_BY_COOLANT	8-point coolant tables (LIB_INTERP1D_U8_STEP32 on COOLANT_TEMP_B1): FB from 81BE (53.08 set) or 81C6, FC from 81CE, FD from 81D6, FE = max(FB, CAL 8064); used by bafc as decel fuel-cut rpm thresholds	strong
+ac57	func	SELECT_REV_LIMIT_RPM	REV_LIMIT_RPM_FF = CAL 806F (0xF0=7500 rpm) when coolant flag 48.04 set and not (018E!=0 and coolant sensor fault 7E.01), else CAL 806E (0xB0=5500 rpm)	strong
+ac6d	func	CALC_LOAD_THR_RPM_0100_0101	LOAD_THR_RPM_0100 = TBL 8140 (rpm, 14 pt), LOAD_THR_RPM_0101 = TBL 816A (rpm, 14 pt) via GET_DE_NORMALIZED + LIB_INTERP1D_U8	confirmed
+ac86	func	CALC_LOAD_THR_RPM_0102	LOAD_THR_RPM_0102 = TBL 814E over engine speed (14 pt, 500..7000 rpm)	confirmed
+ac93	func	CALC_LOAD_THR_RPM_0103	LOAD_THR_RPM_0103 = TBL 8178 over engine speed (14 pt)	confirmed
+aca0	func	CALC_TPS_THR_RPM_0104	TPS_WOT_THR_RPM_0104 = TBL 8186 over engine speed (14 pt, all 0x85)	confirmed
+acad	func	READ_DEBOUNCE_SWITCH_INPUTS	Reads IC3 0x2800 (XOR polarity mask by variant 5D/5E) -> 2-sample debounced MODE_FLAGS_53 (raw copy 54); builds PIA PA0..3 + PB6 (bit6, inverted) + MCU 1031.3 (bit7, inverted) -> debounced SWITCH_INPUTS_55 (bit1 not debounced, raw copy 56)	confirmed
+ad2d	func	UPDATE_IDLE_AND_SWITCH_STATE_FLAGS	Derives state flags 57/58: TPS closed detection vs learned 0003 (57.10), idle state 57.20 = idle switch 55.02 (optionally qualified by TPS), idle-duration timers 0106..0108 -> 57.80/57.40/58.02, PB6 off-delay 0109 -> 57.08, ADC2 switch -> 58.04/57.01, 58.80 = 53.08 and not 53.04, 58.40 running-not-P/N type condition, load requests 57.02/57.04, PA2/PA3 code -> 58.08/58.10/58.20	strong
+ae8a	func	DEC_IDLE_TIMERS_0106_0108	Decrements idle-duration timers 0106/0107/0108 to 0 (called from 91EB)	confirmed
+aea6	func	UPDATE_AFTER_START_TIMER_019E	AFTER_START_TIMER_019E reloaded with CAL 8E1A while starter input 55.01 active, else counts down to 0	strong
+aeb7	func	INIT_VARIANT_CONFIG_FROM_STRAPS	Loads CONFIG_FLAGS_5D from CAL 8030, ENGINE_VARIANT_5C (1/2/4) from CAL 8031, and decodes PIA PA5..PA7 coding straps (resistor pull-up/pull-down pairs) into VARIANT_CODE_5E bits 0..4	strong
+af09	func	CALC_VEHICLE_SPEED_COUNT_TOF	From TOF ISR: every 4th timer overflow (~131 ms if TCNT wraps every 32.8 ms) VEHICLE_SPEED_COUNT_010A = sum of the last 3 window counts (010D+010F+0110, sat 0xFF), shifts window history	strong
+af38	func	COUNT_VSS_EDGES_TIC3	TIC3 (PA0) handler: glitch filter (ignores edges within 0x2EE ticks of last unless age counter 2CF9>=8), counts captured rising edges in VSS_EDGE_COUNT_010D, stores capture time 010B, toggles IC3 edge sense	confirmed
+af7a	func	READ_O2_SENSORS_ADC	O2 sensor A from ADC_RESULT_BUF_6 and sensor B from ADC_RESULT_BUF_5 (only if 5D.40, else A again) -> 8-bit 0..1.25 V (4.9 mV/count) in 0111/0112; flags x.40 >=0x5C (0.45 V), x.80 >=0x71 (0.55 V) in 61 (A) / 5F (B)	strong
+afcd	func	UPDATE_O2_RICH_LEAN_STATE	Per sensor: rich/lean delay integrator (LIB_STEP_LIMIT, counters 0114 A / 0113 B, delay pairs from TBL 803F indexed by 5E.01, 53.08, 57.80) -> delayed rich state bit0, toggle bit3, activated bit4; 2-sample >=0.55 V flags bit1/bit2; switch event latch 62.02/60.02	strong
+b0ae	func	MONITOR_O2_SWITCHING_ACTIVITY	When PIA PB4 output on and (6D.80 / 61.20): integrates O2 excursions above (011D/0119) and below (011F/011B) 0.55 V per window (0116/0115 = CAL 8051); if no rich or no lean excursion counts down 0118/0117 (reload CAL 8052) -> 61.20/5F.20 = sensor not switching	strong
+b219	func	DIAG_O2_SENSOR_TIMERS_B219	Decrements O2 window timers 0116/0115; sets O2 fault bits in DIAG_O2_FAULT_FLAGS_82 (82.08/82.02 not switching during response test, 82.04/82.01 never activated after timeout 0122/0121 = CAL 8050)	strong
+b29a	func	DIAG_O2_SENSOR_RESPONSE_B29A	O2 response test conditions (no AFM fault 7C.80, no 7E.08, 67.80, rpm>=idle threshold 42.01, not idle 57.80) with delay 0123 (CAL 8053); manages activation timers 0121/0122 (CAL 804F/8050) by coolant 48.01; runs response window 0124/0125 (CAL 8054) -> test active 60.01/62.01 and fault bits 82	working
+b3d0	func	INIT_07	Fuel/injection init: sets FUEL_MODE_67=START(0x01), loads start delay counters (0189/018A/018E/018F/01A0) from cal, O2 FB 0154/0158/0156/015A=0x400, bank trims 0151/0152=0x20, learn 015C/015D=0x80, INJ_CH_LAST_MODE_FLAGS_64=0x7E, ref phase 016E, then computes all start-up fuel terms (bafc,bd19,c203,c22e,c270,c336,c143,b824,ba72,baae,bf0c,bebe,be1f,c112,c02f,bf97)	confirmed
+b4c8	func	REINIT_FUEL_ON_STALL	If ENGINE_STALL_FLAGS_3D bit6 (engine stopped): FUEL_MODE_67=START, 64=0x7E, 65=66=0, then recomputes start terms (c270,c336,c2eb,c362,c412,c143,be1f)	confirmed
+b4f2	func	UPDATE_INJ_PHASE_AND_DISPATCH	Called from TIC1 ISR each engine phase step: loads start-injection count 016B from TBL_START_INJ_COUNT_825E[ECT] in START mode, chooses reference phase 016E (sync lost: CAL 81E3, start/unsynced: 016D, running: 016C), rel phase 0170=(E0-016E) mod 12, then dispatches each even rel phase (catch-up up to 6 steps) via DISPATCH_INJ_FOR_REL_PHASE, or all 6 channels at once (DISPATCH_ALL_INJ_CHANNELS) when 7C bit3 (phase sync lost); no injection in fuel-cut states 0x02/0x08/0x10, flood-clear (start+4F.3) or test mode 2CF6=0xA5	confirmed
+b5ff	label	INJ_PHASE_CHANNEL_TABLE_B5FF	6 x 7-byte channel records [setmask65,setmask66,clrmask66,setmask63,clrmask63,handler.w]: A 02/B84D, B 04/B8B4, C 08/B904, D 10/B96B, E 20/B9BB, F 40/BA22; index = rel_phase/2	confirmed
+b629	func	DISPATCH_INJ_FOR_REL_PHASE	A=rel phase 0..11; odd phases ignored; channel k=phase/2 (A..F) record at INJ_PHASE_CHANNEL_TABLE_B5FF+7k; sequential mode: PW=INJ_PW_FINAL_ACE_12A (k even, A/C/E) or INJ_PW_FINAL_BDF_12C (k odd, B/D/F) with optional per-bank cut (69.3/018C, 69.5/018D); start mode: either arms RTI split-pulse (65/66 bits) or schedules 2*INJ_PW_CRANK_HALF_126+INJ_DEAD_TIME_128 directly (69 bit1)	confirmed
+b6b3	label	INJ_ALL_CHANNEL_TABLE_B6B3	Copy of INJ_PHASE_CHANNEL_TABLE_B5FF (same 6 x 7-byte records) walked by DISPATCH_ALL_INJ_CHANNELS	confirmed
+b6dd	func	DISPATCH_ALL_INJ_CHANNELS	Same logic as DISPATCH_INJ_FOR_REL_PHASE but loops over all 6 records of INJ_ALL_CHANNEL_TABLE_B6B3 (simultaneous injection of A..F, used once per 720deg when phase sync is lost 7C bit3)	confirmed
+b762	label	INJ_CRANK_SPLIT_TABLE_B762	6 x 8-byte records [loadmask65,activemask66,ptr_delay_byte.w,ptr_remaining_word.w,handler.w]: A 0171/0172 B84D, B 0174/0175 B8B4, C 0177/0178 B904 (record at b772), D 017A/017B B96B, E 017D/017E B9BB, F 0180/0181 BA22	confirmed
+b792	func	UPDATE_CRANK_SPLIT_PULSES_RTI	RTI ISR: for each channel record in INJ_CRANK_SPLIT_TABLE_B762 (8 bytes): on load request (65 bit) copies INJ_PW_CRANK_HALF_126 into remaining word, then every CAL 823D(=3) RTI ticks issues a chunk of max CAL 823B(=2000) -> pulse 2*chunk+INJ_DEAD_TIME_128 via the channel SCHEDULE handler (long cranking pulse split into pieces); skipped above RPM band 38.0 when nothing armed	confirmed
+b824	func	UPDATE_CRANK_PULSE_METHOD_69B1	Selects cranking pulse method: INJ_GROUP_MODE_FLAGS_69 bit1 = 48 bit5 when below RPM band (38.0 clear) and (stalled or start flag 55.0 rising); bit1 set => direct 2*126+128 pulse, clear => RTI split pulses; mirrors 55.0 into 6A bit7	strong
+b84d	func	SCHEDULE_INJ_CH_A_HC11_TOC4	Channel A pulse on HC11 OC4/PA4 (active low): D=pulse width ticks (<0x0F => no pulse); TCTL1.OL4=0, TOC4=TCNT+6 (pin goes low = injector on), if pulse still running (PA4 low and same mode 63/64 bit1) adds remaining time (NEXT_TOC4_TIME_183-TOC4); then OL4=1, TOC4=start+width (pin goes high = off), stores end in 0183, copies 63 bit1 to 64	confirmed
+b8b4	func	SCHEDULE_INJ_CH_B_PTM1	Channel B pulse on IC7 PTM timer 1 (single-shot, O1 -> IC701:4): writes D to T1 latch (restarts one-shot, length D+1 PTM clocks); if T1 still counting (status bit0 clear and count>0x0B) and same mode (63/64 bit2) adds remaining count; mirrors 63 bit2 to 64	confirmed
+b904	func	SCHEDULE_INJ_CH_C_HC11_TOC3	Channel C pulse on HC11 OC3/PA5 (active low): same algorithm as channel A with TCTL1.OL3 (0x10), TOC3, PORTA bit5, end time NEXT_TOC3_TIME_185, mode bit 0x08	confirmed
+b96b	func	SCHEDULE_INJ_CH_D_PTM2	Channel D pulse on IC7 PTM timer 2 (O2 -> IC701:5): same as channel B with status bit1, T2 at $2004, mode bit 0x10	confirmed
+b9bb	func	SCHEDULE_INJ_CH_E_HC11_TOC2	Channel E pulse on HC11 OC2/PA6 (active low): same algorithm as channel A with TCTL1.OL2 (0x40), TOC2, PORTA bit6, end time NEXT_TOC2_TIME_187, mode bit 0x20	confirmed
+ba22	func	SCHEDULE_INJ_CH_F_PTM3	Channel F pulse on IC7 PTM timer 3 (O3 -> IC701:6): same as channel B with status bit2, T3 at $2006, mode bit 0x40	confirmed
+ba72	func	SELECT_INJ_TIMING_PHASE_RUN	Selects running injection reference phase INJ_TIMING_PHASE_RUN_16C from CAL 81E4..81EB (0..11 phase steps) depending on flags 4F.0, 48.7, 74.5 and 40 bits3..6	confirmed
+baae	func	SET_INJ_TIMING_PHASE_START	INJ_TIMING_PHASE_START_16D = CAL 824A (start/unsynchronised injection reference phase, =1)	confirmed
+bab5	func	UPDATE_PRIME_PULSE_REQUEST	Edge detector on flag 58.5: 6B bit5 = previous 58.5, 6B bit6 = rising edge request (consumed by ASYNC_INJ_PRIME_PULSE), 6B bit7 = 57.7 && 48.6 && rising 58.5 (cleared when 57.7 clear)	strong
+bae1	func	ASYNC_INJ_PRIME_PULSE	All-injector asynchronous pulse of fixed width CAL_PRIME_PULSE_PW_8239 (0x08CA ticks) on 6B bit6 request when 48.6 and 57.7 set and not in decel fuel cut (67 bit4); always clears 6B bit6. Renamed from MAYBE_SCHEDULE_ALL_TIMED_OUTPUTS_FIXED (it is an injector pulse)	strong
+bafc	func	CALC_FUELCUT_RPM_THRESHOLD	Selects fuel-cut RPM threshold FUEL_CUT_RPM_HI_19C from FB/FC/FD/FE (or 8068/8069+FB when 7A.7), minus hysteresis 8065..8067 -> FUEL_CUT_RPM_LO_19D; sets 68 bit1 when (ENGINE_SPEED_DE<<3)>>8 >= 19C (or >=19D while already in decel cut)	strong
+bb7e	func	UPDATE_FUEL_MODE_67	Fuel state machine, writes one-hot FUEL_MODE_67: 0x01 start/stalled, 0x02 and 0x08 fuel-cut states (3F/6B.4/4E and 52.0/3F.1/5E.1 conditions), 0x10 decel fuel cut (68.1 rpm above threshold & 68.2 & delays 0189/0190 expired), 0x20/0x40 open-loop states, 0x80 normal (closed-loop O2 feedback enabled); also maintains 68 bit2 and 69 bit6 and reloads delay counters	strong
+bcdf	func	UPDATE_FUEL_DELAY_18A_19F	Decrements FUEL_STATE_DELAY_18A while 2C91<=CAL 8A65; reloads 019F from CAL 8247 when 4C.4 else decrements	confirmed
+bd01	func	DEC_FUEL_DELAY_18F	Decrements 018F while 4C bit0 set	confirmed
+bd0f	func	DEC_POSTSTART_DELAY_189	Decrements POSTSTART_DELAY_189 (reloaded from CAL 8240 in start mode, blocks decel fuel cut)	confirmed
+bd19	func	UPDATE_FUELCUT_REQ_6B4	Delay counter 01A0 (reload CAL 8246) and request flag 6B bit4 from 4E bits/4B.3 (feeds FUEL_MODE 0x02 decision)	working
+bd5f	func	DEC_DECELCUT_DELAY_190	Decrements 0190 (delay before decel fuel cut after 58.6 event)	confirmed
+bd69	func	DEC_DELAYS_18E_191	Decrements counters 018E and 0191 (0191 read by O2 feedback c52b/c630)	confirmed
+bd7c	func	UPDATE_BANK_FUEL_CUT_TEST	Per-bank injection cut control: INJ_GROUP_MODE_FLAGS_69 bit3 (bank B/D/F, mode CAL 8242) and bit5 (bank A/C/E, mode CAL 8243) set when many conditions hold (45.3,!45.4,48.6,58.6,4F.2, no sensor faults 7E.0-2, !7C.7,!7C.4); on rising edge loads cut timers INJ_ODD_GROUP_INHIBIT_18C/INJ_EVEN_GROUP_INHIBIT_18D from CAL 8244/8245 then counts them down (bits 2/4 = previous state); likely a bank-wise O2/injector diagnostic cut	working
+be1f	func	CALC_FINAL_INJ_PULSE_WIDTHS	Main pulse width calc: INJ_PW_BASE_134 = BASE_LOAD_BD*(1+k/256)*f(CAL 81DE) (k by variant 5C); per bank: eff = INJ_PW_BASE_134*FUEL_CORR_TOTAL_xxx/4096 (0130 B/D/F, 012E A/C/E), min CAL_MIN_EFF_PW_81E1, + INJ_DEAD_TIME_128, max ENGINE_PERIOD_X3_MINUS_500_132 -> INJ_PW_FINAL_BDF_12C / INJ_PW_FINAL_ACE_12A	confirmed
+bebe	func	CALC_CRANK_PULSE_WIDTH	Below RPM band 38.0: INJ_PW_CRANK_HALF_126 = TBL_CRANK_PW_BY_ECT_824E[COOLANT_TEMP_IDX_B1] * f(CC)^2, reduced by CAL 823F (x0.59) once CRANK_PW_FULL_COUNTER_18B has expired; actual cranking pulse = 2*0126 + dead time	confirmed
+beee	func	UPDATE_CRANK_PW_FULL_COUNTER	CRANK_PW_FULL_COUNTER_18B: reloaded with CAL 823E (12) when not in start phase, decremented per call during start (016B!=0 or mode START) when 48.4 set and not stalled	strong
+bf0c	func	CALC_INJ_DEAD_TIME	INJ_DEAD_TIME_128 = TBL_INJ_DEAD_TIME_BY_VBAT_82A2[(clamp(BATTERY_VOLTAGE_ADC_B8,0x43..0xD3)-0x43)/16] * 8 ticks (battery voltage compensation)	confirmed
+bf2b	func	ASYNC_INJ_TIPIN_PULSE	On falling edge of 57.7 (6A bit5 = previous 57.7) fires all 6 injectors asynchronously: width max(0x320,CAL 81E1) if 55.7, else (FUEL_MODE 0x10 ? ASYNC_INJ_PW_FCUT_RECOVER_192 : CAL 8249)*32 when FUEL_MODE in 0x10..0x80, not stalled and OUTPUT_INHIBIT_COUNTER_19B rule; also reloads 019B (CAL 8235) on falling edge of 58.7. Renamed from MAYBE_SCHEDULE_ALL_TIMED_OUTPUTS_SCALED	strong
+bf97	func	CALC_ASYNC_PW_FCUT_RECOVER	ASYNC_INJ_PW_FCUT_RECOVER_192 = min(CAL 8220 limit, TBL 8286[ENGINE_SPEED_DE] * TBL 828C[COOLANT_TEMP_IDX_B1] * 4 >>8) (all-injector pulse base when leaving decel fuel cut)	strong
+bfdf	func	ASYNC_INJ_START_PRIME	On rising edge of 55.0 (6A bit6 = previous) starts delay 019A (CAL 8238); when it expires (and not 43.4, not flood-clear 4F.3) fires all injectors with START_PRIME_PW_199*64 if >= CAL 8236; disabled above RPM band 38.0	strong
+c02f	func	CALC_START_PRIME_PW	START_PRIME_PW_199 = 2*TBL_START_PRIME_PW_8266[COOLANT_TEMP_IDX_B1] (saturated), only below RPM band 38.0	confirmed
+c044	func	ASYNC_INJ_ACCEL_PULSE	Asynchronous acceleration injection (all 6 injectors): when FUEL_MODE in 0x20/0x40/0x80 and signed rates D5/D4 (0x80 offset, ADC_RESULT_BUF_1 derived) exceed threshold of param set 8222/8226/822A/822E, width=(TBL 826E/8276/827E[ECT] * clamp(gain*(D4-0x80)/D3+ofs,max))>>3 if >= CAL 8233; limited by windows 0197 (CAL 8232) and holdoff 0198 (ASYNC_ACCEL_INJ_INTERVAL_196)	strong
+c112	func	CALC_ASYNC_ACCEL_INTERVAL	ASYNC_ACCEL_INJ_INTERVAL_196 = TBL 8294[GET_DE_NORMALIZED] (RPM dependent holdoff for async accel injection). Renamed from LOOKUP_STORE_0196	strong
+c11f	func	SCHEDULE_ALL_INJECTOR_TIMERS	Issues the same pulse width D to all 6 channels in order A(TOC4),B(PTM1),C(TOC3),D(PTM2),E(TOC2),F(PTM3) - simultaneous/asynchronous injection	confirmed
+c143	func	CALC_TOTAL_FUEL_CORRECTIONS	FUEL_CORR_TOTAL_BDF_136 and FUEL_CORR_TOTAL_ACE_138 (0x1000=1.0) = 32*(0x20+ACCEL_145+RPM_14B+WARMUP_13A + BANK_TRIM_152/151) + 8*O2_LEARN_15C/15D + AFTERSTART_13F + O2_FB_154/158 + EVENT_14F + LOADSW_14C - 32*DECEL_148, clamped 0..CAL 81EE	confirmed
+c203	func	CALC_WARMUP_ENRICH_GAINS	WARMUP_ENRICH_GAIN_13C = MAP_833C[ECT B1][start ECT B4], WARMUP_ENRICH_LIMIT_13D = MAP_837E[B1][B4] (2D, 8x8)	confirmed
+c22e	func	CALC_WARMUP_ENRICH	WARMUP_ENRICH_13A = min(TBL 82AC/82B5/82BE[(BASE_LOAD_BD-0x400) 9pt, selected by 58.6/58.7] * 013C >>5, 2*013D)	strong
+c270	func	INIT_AFTERSTART_ENRICH	In start/stall: AFTERSTART_ENRICH_13F = TBL 82C7/82CF[ECT] (by 53.3) or, when 00B2 <= CAL 81F0, from table 8332/8336 indexed by IAT B5 thresholds 81F4..81F6; scaled >>2..3	strong
+c2bd	func	DECAY_AFTERSTART_ENRICH	Outside start mode decrements AFTERSTART_ENRICH_13F by TBL 82D7/82DF[start ECT B4] per call (saturating at 0)	confirmed
+c2eb	func	CALC_ACCEL_ENRICH	ACCEL_ENRICH_145 = (min(LOAD_RATE_POS_C7,81F8)-81F9) * (TBL 82EF[ECT]+0146) / (81F8-81F9); 0 when 57.7, 55.0 or (019B and 49.2)	strong
+c336	func	INIT_ACCEL_COLD_GAIN	In start/stall: ACCEL_ENRICH_COLD_GAIN_146 = TBL 82FF[ECT]	confirmed
+c34a	func	DECAY_ACCEL_COLD_GAIN	Running: ACCEL_ENRICH_COLD_GAIN_146 -= CAL 81FA per call (saturating)	confirmed
+c362	func	CALC_DECEL_ENLEAN	DECEL_ENLEAN_148 = (min(LOAD_RATE_NEG_C8,81FB)-81FC) * TBL 82F7[ECT] / (81FB-81FC); 0 when 57.7 or 55.0	strong
+c39d	func	CALC_RPM_ENRICH	RPM_ENRICH_14B = max(0, TBL 8307[ENGINE_SPEED_DE] - WARMUP_13A) in FUEL_MODE 0x20 (and 53.0 or CAL 8248); 0 in RPM band 38.4	strong
+c3d8	func	UPDATE_LOAD_SWITCH_ENRICH	LOAD_SWITCH_STATE_14E bit0=7A.7, bit1=53.5; on a newly set bit (with 4A.0 && !4A.1) LOAD_SWITCH_ENRICH_14C = CAL 824B*32; cleared in START mode or 4F.5	strong
+c412	func	DECAY_EVENT_ENRICH	Decays EVENT_ENRICH_14F by CAL 81F7 and LOAD_SWITCH_ENRICH_14C by CAL 824C per call	confirmed
+c42f	func	UPDATE_EVENT_ENRICH	On rising edge of 58.6 (6A bit2 = previous; request 6B bit3 when 57.7 and 014F==0) loads EVENT_ENRICH_14F = TBL 82E7[ECT]>>3; above RPM band 38.2 only tracks edge	strong
+c47f	func	CALC_BANK_TRIMS	BANK_TRIM_ACE_151 / BANK_TRIM_BDF_152 (0x20=neutral): in FUEL_MODE 0x02/0x40 from per-bank RPM tables 8314/8322 (4F.0 && !7E.2) or common 2D map 83C0[RPM][BASE_LOAD_BD-0x400]; else 0x20	strong
+c4e2	func	UPDATE_O2_FB_HOLD	Stores clamped (CAL 8213..8215) copies of O2_FB_CORR_BDF_154 -> 0156 and O2_FB_CORR_ACE_158 -> 015A when 6C.7/6D.7 set (used as restart value)	working
+c52b	func	CALC_O2_FB_CORR_BDF	Closed-loop feedback factor O2_FB_CORR_BDF_154 (0x400=1.0) for bank B/D/F: requires FUEL_MODE 0x80, 60.2, 0121!=0, no faults; integration/skip steps CAL 81FD..8207, 8212, 8217, 8219, sign by 5F bit0, limits 820B/820D/820F; else 0x400	strong
+c630	func	UPDATE_O2_FEEDBACK_BANK2_158	Bank-2 closed-loop O2 integrator: 0x158 (neutral 0x400) +/- step 81FD/81FF(+4 if 57.5,+8 if 53.5&&4A.7) per rev-tick 6D.2 using rich flag 61.0, resets to 0x400 on 6D.6/open loop, +8217 on PRC-off edge 6D.5, preset 8219 (6D.4), restore 0x15A+8212 after idle (0x191), O2-check ramp when 62.2&&0x122; clamps 820D..820B (820F when ramp); calls LEARN_O2_ADAPTIVE_BANK2 on 61.3 (sensor switch)	strong
+c737	func	UPDATE_O2_FEEDBACK_ENABLE_FLAGS	Sets 6B.1 (enrich map 0x13C <= 8209, hyst 820A), 6B.2 (closed loop allowed: 6B.1 && 67.7 normal fuel mode && !7C.7), 6C.7/6D.7 per bank (needs O2 status 5F.4/61.4 set, 5F.5/61.5 clear; on start with PRC PB4 active sets 6C.4/6D.4), 6C.6/6D.6 reset on throttle-closed entry 57.7, converts rev tick 6B.0 into 6C.2/6D.2	strong
+c7da	func	DETECT_PRC_SOLENOID_OFF_EDGE	Reads PIA PB4 (PRC solenoid output latch, active low); on PB4 0->1 (solenoid switched off) sets 6C.5/6D.5 = add richen step 8217 to both O2 integrators; 6A.2 = PB4 was low	working
+c7f4	func	SET_O2_FB_RESTORE_TIMER_191	0x191 = 8211 while throttle closed 57.7 (and 67.5 or !67.4), 0 when open; non-zero 0x191 lets the integrators restart from saved 0x156/0x15A (8211=0 in this cal => disabled)	working
+c808	func	LEARN_O2_ADAPTIVE_BANK1	Bank-1 adaptive learning: sums 0x154>>3 and airflow BB>>4 over 821C samples after delay 0x168, then writes KAM pair 0x07/0x06 (learned correction, 0x80 neutral, clamp 821E..821D, complement in 0x06) and 0x09/0x08 (airflow reference), delta to 0x166, sets valid bit7 of KAM 0x13/0x12 and 6C.3	strong
+c8fd	func	LEARN_O2_ADAPTIVE_BANK2	Bank-2 twin of LEARN_O2_ADAPTIVE_BANK1: 0x158/BB sums 0x160/0x164, counter 0x16A, KAM 0x0B/0x0A and 0x0D/0x0C, delta 0x167, valid bit6 of 0x13, sets 6D.3	strong
+c9f2	func	APPLY_O2_ADAPTIVE_BANK1_15C	If KAM 0x13.7 valid: 0x15C = 0x80 + (L07-0x80)*(L09*256/(BB>>4))/256 (learned additive injector correction scaled by 1/airflow), else 0x80; on new learn (6C.3) moves the learned delta out of integrator 0x154 (clamp 820D..820B)	strong
+ca6e	func	APPLY_O2_ADAPTIVE_BANK2_15D	Bank-2 twin of APPLY_O2_ADAPTIVE_BANK1_15C (KAM 0x0B/0x0D, flag 0x13.6, output 0x15D, integrator 0x158, flag 6D.3)	strong
+caea	func	UPDATE_O2_LEARN_DELAY_168	Learning-allowed delay: 0x168 reloaded with 821B unless both banks closed loop (6C.7,6D.7), !38.0, 77.5, 48.1 (coolant), PRC off (PB4=1), no sensor faults 7E.0/1/3; counts down to 0 => learning sample window open	strong
+cb30	func	INIT_08	Ignition/spark init (keep user name; suggested INIT_08_IGNITION): spark mode 6F/70=1, flags 72.x = current switch states, 2C00/01/02/04 = 8E22 reference, 2C12/2C13=0x2B, dwell 2C3F=8E20<<6, 2C3A=FF (fixed reference spark), 2C47/2C46 counters, knock timers 2C4D, calls CALC_* init routines	confirmed
+cbfc	func	CALC_DWELL_TIME_START_2C3F	Dwell time 2C3F: cranking (55.0 starter) = min(E9*8E1D/256, 8E20<<6); else if !45.0 (low rpm) = max(0, E9/16 + 2C42 - 8E1F*8)	strong
+cc40	func	CALC_DWELL_TIME_RUN_2C3F	Dwell time when running above rpm band 45.0 and not cranking: 2C3F = min(EF*8E1C/256, battery dwell 2C42)	strong
+cc5d	func	CALC_DWELL_VS_BATTERY_2C42	2C42 = table 8E53 (11 pts) vs battery voltage B8 clamp 0x53..0xF3 step 0x10, result <<5 (TCNT ticks); falling with voltage	strong
+cc7a	func	CALC_SPARK_LATENCY_VS_RPM_2C41	2C41 = table 8560 (14 pts) vs engine speed DE (GET_DE_NORMALIZED); used *4 as time offset subtracted from spark delay	working
+cc87	func	CHECK_IGNITION_STALL_TIMEOUT	Slow-task decrement of 2C46 (reloaded 8E1E by every event-A); at 0 (no crank events): spark mode 6F/70=1, force PA7/OC1 high (no dwell) via TOC1, arm 1054, 2C3A=FF, 2C47=8E1B, clear 73.2	strong
+ccc1	func	SELECT_SPARK_MODE_6F	6F = 1 fixed reference (7C.7 or cranking 55.0&&!43.4 or stalled 2C46=0), 2 fixed 847D (only if 847C!=0, disabled), 4 idle (throttle closed 57.7 and !45.2), 8 main map (else)	strong
+ccea	func	CALC_SPARK_ADVANCE_LIMIT_2C09	2C09 = clamp(2C13+2C0B+2C14+84CB-0x2B, 0..8497) when mode 1/4 and running conditions (55.7 clear, 74.5, 77.4, !43.0), else 8497; copied to 2C0A as max advance	strong
+cd2c	func	CALC_SPARK_ADVANCE_TARGET_2C00	Spark advance target: mode4 base=2C12+2C0B+2C14+2C0F-0xAB, mode8 base=2C13+2C0B+2C14+2C0C+2C0D-2C15-0xAB, 2C04=avg(old,base); 2C00 = 2C04 + max(2C16,2C18,2C1A) - max(2C10,2C17,2C19,2C1B) (idle) or 2C04 - max(2C11,2C29,2C0E,2C10) (map), mode2 = 847D, mode1 untouched; copies 2C09->2C0A, 6F->70	confirmed
+ce1b	func	CALC_SPARK_RETARD_IAT_2C15	2C15 = table 8583 (11 pts) vs intake air temp B5 (stretched axis, extra resolution above 0xC0); retard grows at hot intake air	working
+ce33	func	CALC_SPARK_BASE_MAP_2C13	2C13 = 2D map 8644 (15 load x 14 rpm) or knock-fallback map 8718 when 71.3, X = GET_DE (rpm), Y = load BD-0x200; 71.4 request clears knock retard 2C05	strong
+ce5c	func	STUB_RTS_CE5C	Empty routine (single RTS) in the 90B3 task list	confirmed
+ce5d	func	CALC_SPARK_IDLE_BASE_2C12	2C12 = idle advance table vs DE 0x200..0x800 (13 pts): 84CC if 58.7, 84D9 if !58.6, else 84E6 (2C22 expired, warm 4A.7) / 84F3 (cold) / 84D9 (2C22 running)	strong
+ce94	func	UPDATE_IDLE_ENTRY_TIMER_2C22	2C22 reloaded 84BA while throttle open (57.7 clear); counts down at idle when 58.6 or cold; used to select idle advance table	strong
+ceae	func	TRIGGER_ACCEL_RETARD_2C1E	If D5 and D4 > 8489, throttle not closed and no retard active: 2C1E = 848A (acceleration retard event counter)	working
+cecc	func	CALC_SPARK_ACCEL_RETARD_2C11	2C11 = table[10-min(2C1E,10)] from 8500/8514 (49.5) or 850A/851E (!49.5), 53.3 picks set; 0 when 2C1E=0 or rpm band 38.6	strong
+cf0a	func	DEC_ACCEL_RETARD_COUNTER_2C1E	Per event-A (ISR_9397) decrement of 2C1E	confirmed
+cf14	func	CALC_SPARK_SURGE_RETARD_2C29	Pushes period delta ED-E9 into history 2C34..2C39, averages 3 (6 if 46.3) /3 -> 2C32; if above filtered 2C33 computes retard (8488*2C1D*diff*DE) into 7-step delay line 2C2A..2C30; 2C29 = delayed entry (rpm bands 45.5..46.2) limited 2C31, only when 53.3 && 49.4	working
+cffe	func	CALC_SURGE_RETARD_LIMIT_2C31	2C31 = table 8544 (14 pts) vs DE: max surge/tip-in retard	strong
+d00b	func	FILTER_ENGINE_ACCEL_2C33	2C33 = first-order lag of 2C32 with gain 8484, forced to 0 in band 38.6 and while 71.6 (surge active)	strong
+d033	func	CALC_IDLE_SPEED_SPARK_CORR_2C0F	Idle speed feedback via spark: err = DE - idle target 2CAA, 2C0F = 0x80 -/+ err*gain(8483 if 58.7 else 8482)/256 clamped [847E/847F] or [8480/8481]; 0x80 in band 38.2 or when held	strong
+d09a	func	CALC_SPARK_COOLANT_CORR_2C0B	2C0B (0x2B neutral) = cold advance: 1D table 858E/8599 vs coolant B1 when neither 58.7 nor 58.6, else 2D map 85A6/85F5 (11 coolant x 7 rpm 0x400..0x1C00); 53.3 selects set	strong
+d0ea	func	CALC_SPARK_AFTERSTART_CORR_2C14	After-start advance: 2C1F = 84A9 in crank mode, 2C14 = 84A7/84A8 (53.3) while 2C1F>0 and coolant between 4A.0 and 4A.1 thresholds and !58.7/!58.6, else 0	strong
+d118	func	DEC_AFTERSTART_TIMER_2C1F	Decrement 2C1F (called from 91EB)	confirmed
+d122	func	CALC_SPARK_EGR_CORR_2C0C	2C0C = 2D map 87EC/8872 (53.3) vs DE and load BD-0x300 when 2CC0-2CC3 > 8491 and !5E.1 !7E.4 2CC4==0 (EGR-active advance candidate), else 0; 0 in band 38.7	working
+d164	func	CALC_SPARK_ALTREF_CORR_2C0D	2C0D = table 8552 vs DE when 6E.0 (alternate/backup reference mode mirroring $1002.7), else 0x80 neutral	working
+d177	func	UPDATE_SHIFT_RETARD_2C0E	2C0E = 84A5 while 58.4 and window 2C48 running, else decays by 84A6 per call (torque-reduction retard, candidate EC-AT shift signal)	working
+d197	func	UPDATE_FUELCUT_RECOVERY_RETARD_2C10	On falling edge of fuel-cut mode 67.4 (72.6 = previous) with 58.7/58.6 and 43.0: 2C10 = 848B/848C (53.3), then decays by 848D..8490 (57.7, 53.3); 0 if neither 58.7/58.6	working
+d1df	func	UPDATE_LOAD_SWITCH_SPARK_STEPS	Edge detect of switch inputs 53.5/53.4/53.1 (prev in 72.0/1/2) when warm 4A.7: counters 2C23/2C24/2C25 = 0x80 +/- step (84AA..84AD,84BB..84BE) decaying to 0x80; while above 0x80 advance 2C16/2C18/2C1A from 84AE/84BF/84C5, below retard 2C17/2C19/2C1B from 84B4/84C2/84C8 (index by 58.7/58.6/58.2)	strong
+d358	func	TRIGGER_SHIFT_RETARD_WINDOW_2C48	On rising edge of 58.4 (prev 72.7) with 4C.1, 48.6, 45.3, !45.4, 58.6, no faults 7C.7/7C.4/7E.0-2: 2C48 = 84A4; clears 2C48 if !4C.1	working
+d39f	func	DEC_SHIFT_RETARD_WINDOW_2C48	Decrement 2C48 (called from 90FA)	confirmed
+d3a9	func	UPDATE_SURGE_RETARD_GAIN_2C1D	2C1C = 8487 while throttle closed, then counts down; 2C1D = 8486 and 71.6 set when 58.7 and load rise rate C7 >= 8485 and 46.4, 49.4 (and 2C1C>0 if 46.5), else decays	working
+d3fe	func	CALC_KNOCK_RETARD_MAX_2C4F	2C4F = table 8528 (14 pts) vs DE: maximum knock retard (limit for 2C05 in D9E8)	strong
+d40b	func	DEC_KNOCK_TIMERS_2C4B_2C4D	RTI-driven 16-bit decrement of knock retard recovery timers 2C4B and 2C4D	strong
+d424	func	IGN_EVENT_A_HANDLER	Ignition per crank event A (ISR_9397, 5A.7): predicted period F9 (E9 +/- delta*8478..847B), spark delays 2C3D (from B) and 2C3B (from A) from (8E22-2C02)*F9/256 minus 2C41*4, spark time 2C44; reloads stall timer 2C46; state machine 2C3A decides dwell start (TOC1, OC1D7=0) or fixed-reference mode (FF) using 2C47 counter and 71.7 late-spark flag	strong
+d647	func	IGN_SCHEDULE_SPARK_AT_2C44	Programs TOC1 = 2C44 with OC1D7=1 (PA7 rising edge = spark), mirrors time into custom compare $1054 and clears $1050.2 if $1031.1; skipped when 71.7 and spark not yet reachable	strong
+d68c	func	IGN_EVENT_B_HANDLER	Ignition per crank event B (ISR_9397, 5A.6): recomputes 2C44 = 2C3D/2 + F7 for late states, starts dwell or schedules spark, FF state fires spark at event B (fixed reference timing) and latches 2C02=8E22	strong
+d7c6	func	IGN_SCHEDULE_SPARK_AT_2C44_ALT	Same as IGN_SCHEDULE_SPARK_AT_2C44 without the 71.7 check (TOC1=2C44 or now+0xE, OC1D7=1, $1054)	strong
+d7f6	func	IGN_DWELL_STARTED_HANDLER	Called from TOC1 ISR / ISR_9397 when PA7 is low (dwell running): schedules the spark edge (TOC1=2C44 or dwell-end = TOC1+2C3F/2), states 0x14/0x04	strong
+d888	func	SCHEDULE_IGT_DWELL_START_AND_FINAL_ADVANCE	TOC1 ISR part when PA7 is high (just after spark edge): 2C01 = clamp(2C00 - knock retard 2C05 [skipped if $70&5], <=2C0A, >=CAL 8498); 2C02 = 2C01 (or ADC $94 in factory test 2CF6=A5, or CAL 8E22 when 2C3A=FF); schedules PA7 falling edge via TOC1 at 2C54+(F9-2C3F)/2 (OC1D.7=0) and clears 2C3A	strong
+d908	func	KNOCK_SET_THRESHOLD_AND_OPEN_WINDOW	Knock threshold 2C50 = TBL 856E[rpm]*noise ref 2C51/4 + CAL 849E (sat FF); sends ~2C50 (or ~ADC $AD in test mode) to the SPI level device; arms custom compare $1054 at 2C54 + min(F9*CAL849D,849B)/4 and sets $1050|=0C, $73.2 (window armed); if engine stopped or 2C46=0 disarms ($1050 bit2 clr, $73.2 clr)	strong
+d9a1	func	KNOCK_READ_NOISE_COUNT_AND_TRACK_REF	At spark: reads custom counter $1075 (FF if overflow $1073.1) into 2C4A, clears counter ($1075=0,$1073=2); noise reference 2C51 += CAL 8494 (max 8495) if any pulse counted else -= 8494 (min 8496)	strong
+d9e8	func	KNOCK_UPDATE_RETARD_AND_OCTANE_SWITCH	If knock window was armed ($73.2): knock count 2C49 > CAL 8499 adds CAL 849A to retard 2C05 (max 2C4F, hold timer 2C4B/2C4D reload 8492*4), else recovers by 8493 after hold; disabled conditions ($4C.2,$46.6,$49.6,$46.7) zero it; knock-sensor fault $7C.4 forces max/8E23 retard and low-octane map; accumulates severity 2C07 in window 2C20 and sets $71.3|$71.4 (switch to alternate spark map 8718) when 2C05>=84A0 or 2C07>=84A1	strong
+db22	func	KNOCK_DEC_SEVERITY_WINDOW_2C20	Event task ($3B.4): decrements knock severity accumulation window counter 2C20 down to 0 (SEI-protected)	confirmed
+db2e	func	UPDATE_OCTANE_MAP_REVERT	Event task ($3B.6): timer 2C21 reloads CAL 84A3 while $49.7 clear and counts down while set; clears low-octane-map flag $71.3 on rising edge of $49.7 or when 2C21 expires (not if knock sensor fault $7C.4); $71.0 = previous $49.7	strong
+db68	func	KNOCK_READ_WINDOW_COUNT_AND_SEND_NOISE_REF	TIC1 ISR (PA2 low reference edge): if window armed reads knock pulse counter $1075 (FF on overflow) into 2C49, clears counter, then sends ~2C51 (noise reference level) to the SPI level device for the following noise window	strong
+db8f	func	ISR_FFD4_LATCH_1031_BIT1	Custom vector FFD4 body: copies custom status $1031 bit1 into $73 bit1 (meaning unknown; same bit gates $1054 arming in d7f6)	confirmed
+db9f	func	SPI_SEND_LEVEL_BYTE_2C52	Writes 2C52 to SPDR ($102A) with SPCR=0x50 (master), waits SPIF, then pulses PD5 high/low as latch strobe; only used by knock code and ignition init (cbdd)	confirmed
+dbd0	func	INIT_09	Init of ISC/idle state: sets ISC mode crank ($74.7), builds previous-load snapshot $75/$77, presets 2C98/2CB7/2CB4/2CB6, integrator 2C9A=0x400, 2CA0=learned 1C, then runs all ISC table calcs once and starts TOC5 ISC PWM (TCTL1 OL5/OM5 set, TI4O5=TCNT+1000)	confirmed
+dcaa	func	UPDATE_ISC_NEAR_TARGET_FLAG	$76.1 set when idle-confirmed ($57.7) and rpm < target 2CAA + CAL 8A79, cleared at rpm >= target + CAL 8A7B or off idle; while set counts 2CBA down from CAL 8A78	confirmed
+dce7	func	SELECT_ISC_BASE_FLOW_2C71	Selects ISC base flow 2C71 = 2C75 if $58.6, 2C73 if $58.7 and !$7A.7, else 2C77	confirmed
+dd00	func	CALC_ISC_FLOW_REQUEST_AND_DUTY	Main ISC calculation: load-change detection, dashpot (2C91..2C95 from TPS $D2-$D6), load kick adders 2C86..2C90 and steady load adder 2C81 (MAP 88F6/89F6), sum 2C60, per-rev transient compensation 2C62..2C6F, after-start/learned/IAT terms, integrator anti-windup, flow request 2C58 (<=8A72) linearised by TBL 8A7E to TOC5 on-time 2C56 (clamp 8E27..8E25), clamp flags $74.3/$74.2, updates prev-load snapshots $75/$77	strong
+e2d9	func	UPDATE_ISC_RPM_ADDER_2C5D	Ramps ISC adder 2C5D up by CAL 8A76 (limited by TBL 8B83[rpm]) when $67.4,$57.7,!$53.0,$44.4,$4A.4,$51.0,!$4D.0 hold, else ramps down by CAL 8A77 (0 if $53.0); $77.7 = $58.7	working
+e346	func	LATCH_ISC_FILTER_STATES_PER_EVENT	TIC1 ISR (synced): copies 2C66->2C64 and (unless crank/fixed mode) filtered 2C68->2C6A for the next transient-compensation step	confirmed
+e35b	func	CALC_ISC_IAT_FACTOR_AND_AIR_OFFSET	2C5C = TBL 8E3B[IAT $B5] (flow factor, used as (2C5C+0x80)/256); 2C5A = U16 TBL 8AEE/8AFE[coolant 2CBB, or 0xC0 in fixed mode] = coolant-dependent air subtracted from ISC request	strong
+e38a	func	CALC_ISC_BASE_FLOW_TABLES	Base ISC flows vs coolant 2CBB scaled by factor TBL 8E4B[$B7] (voltage candidate): 2C73=TBL 8B2E, 2C75=TBL 8B3E, 2C77=TBL 8B0E/8B1E (index fixed 0x600 in fixed mode)	strong
+e405	func	UPDATE_ISC_AFTERSTART_ADDERS	While start phase $67.0: 2C7B = TBL 8ADC[IAT] and 2C7A = TBL 8ABC/8AC4[coolant]; afterwards decays 2C7B by TBL 8AE5[IAT at start $B6] and 2C7A by TBL 8ACC[coolant at start $B4] per call	strong
+e485	func	UPDATE_ISC_MODE_AND_DECAY_KICKS	Sets exclusive ISC mode $74: bit7 if !$42.1 (engine not running), bit6 if $55.7 (fixed/adjust mode input), bit5 if idle-confirmed $57.7 and !$42.0 (feedback), else bit4; sets idle-entry reduction 2C96 (8A6A/8A6B); decays load kicks 2C86..2C90 by their CAL steps	strong
+e593	func	DECAY_ISC_DASHPOT_2C91	Dashpot 2C91 -= CAL 8A63 (8A64 when !$58.7 and $19B active), not below dashpot target 2C92 (0 when idle-confirmed)	confirmed
+e5b9	func	CALC_ISC_DASHPOT_GAIN_VS_RPM	2C94 = TBL 8B75[rpm] (dashpot gain used when $58.7)	confirmed
+e5c6	func	DECAY_ISC_IDLE_ENTRY_REDUCTION_2C96	When !$67.4 decrements idle-entry reduction 2C96 by CAL 8A6C to 0	confirmed
+e5d7	func	UPDATE_ISC_OVERSPEED_REDUCTION_2C97	$76.0 learn-ready flag; when idle-confirmed without loads and learn-ready, every CAL 8A74 calls adds step TBL 8B91[rpm-target]*(2C5C+0x80) to reduction 2C97 (max 8A75), else 2C97=0	working
+e6cb	func	UPDATE_ISC_FEEDBACK_AND_LEARNING	Idle-speed feedback and adaptation: mean |rpm-target| over 8A5E calls -> stable flag $77.6; feedback permit $77.4/active $77.5; integrator 2C9A += steps TBL 8AAA[|err|] (anti-windup $74.2/$74.3, floor 2C9E, cap 8A6F*8); learning averages 2C9A over 8A60 samples into persistent 1C/1A (limits 8A5C..8A5A) and sets persistent flag $0F.0; fixed mode resets 2C9A=0x400 and 1C=0x200	strong
+e9fd	func	CALC_IDLE_RPM_THRESHOLD_2CB2	2CB2 = min(FF, target rpm 2CAA/32 + TBL 8B66[coolant]/4); read by a465/a8c4 (idle/decel logic)	confirmed
+ea1f	func	CALC_ISC_TARGET_RPM_2CAA	Target idle rpm: min level 2CAE from load inputs (CAL rows 8A4D/8A50/8A53/8A56 selected by $53.3/$58.6), max with coolant target 2CAF/2CB0/2CB1, x8 into 2CAC, then filtered (CAL 8A4C, LIB_FILTER16) into 2CAA (unfiltered in crank mode)	confirmed
+eaab	func	CALC_IDLE_TARGET_VS_COOLANT_EAAB	Three 8-point coolant-temperature curves (axis COOLANT_TEMP_FOR_IAC_2CBB, LIB_INTERP1D_U8_STEP32) -> IDLE_TGT_A_2CAF (TBL 8B56), IDLE_TGT_B_2CB0 (TBL 8B5E), IDLE_TGT_DEFAULT_2CB1 (TBL 8B4E); consumer at ea73 picks one by $58 bit7/bit6 and A/C state, takes min and shifts <<3 into 2CAC (idle target rpm, 8 rpm/bit); runs every 131 ms and at INIT_09	strong
+ead0	func	UPDATE_IDLE_HOLD_TIMER_2CB5_EAD0	Every 65 ms: reload IDLE_HOLD_TIMER_2CB5 with CAL 8A6E (=4) while idle-state bit $74.4 is set, otherwise count down to 0; read by idle code at e722	working
+eae1	label	TBL_IAC_DITHER_EAE1	8 x s16 dither offsets added to IAC on-time per PWM period: 0,+0x66,+0xCC,+0x66,0,-0x66,-0xCC,-0x66	confirmed
+eaf1	func	ISR_OC5_IAC_PWM_EAF1	TOC5/TI4O5 ISR body (called from 92bf): generates the IAC valve PWM on PA3/OC5 (connector 3Q); falling edge every 0x800 TCNT ticks (2CBC = last falling-edge time), low (=valve energised) time = IAC_DUTY_TICKS_2C56 +/- dither from 8-step table EAE1 (0,+0x66,+0xCC,+0x66,0,-0x66,-0xCC,-0x66), clamped 0..0x800; in factory test mode (2CF6=A5) low time = 8*{$B5 | 0x66 | 0x80 | 0x99 | 0xD9 | 0x4C} selected by switch inputs $53.1/$53.5/$53.0/$55.6/$53.2	strong
+ec00	func	INIT_10_PURGE_INIT	Power-on init of canister purge: computes BARO factor (ED70), loads purge start-delay PURGE_START_DELAY_2CD5 from CAL 8B9A (A/C allowed $7A.7) or 8B99, and PURGE_RAMP_HOLD_2CD6 from CAL 8BA5	strong
+ec17	func	CALC_PURGE_DUTY_EC17	Canister purge control every 16 ms: decides PURGE_FLAGS_79.0 (enable: warm $4A.5, $42.2, not long idle $57.7, delays 2CD5/2CD7 expired, 013F=0, O2 feedback active $6C/$6D.7), O2-correction window check of O2_FB_CORR 0154/0158 vs CAL 8B9D/8B9F/8BA1 -> $79.1 and reduction PURGE_REDUCTION_2CD4 (+/-CAL 8BA4, max 8BA3), base duty from 2D map MAP 8BAE ($53.3 set) or 8C08 (load $BD x rpm $DE) x BARO factor 2CD2 x ramp 2CD3 x (1-2CD4/256) -> PURGE_DUTY_RAW_2CCE, clamp CAL 8E31 -> PURGE_DUTY_2CCF	strong
+ed45	func	DEC_PURGE_START_DELAY_ED45	Every 65 ms decrement PURGE_START_DELAY_2CD5 to 0	confirmed
+ed4f	func	UPDATE_PURGE_RAMP_ED4F	Every 65 ms while purge enabled ($79.0) and ramp hold 2CD6 expired: PURGE_RAMP_2CD3 += CAL 8B9C (0x1B), saturating at 0xFF	strong
+ed66	func	DEC_PURGE_HOLDOFF_ED66	Every 262 ms decrement PURGE_HOLDOFF_2CD7 (reloaded from CAL 8BA6 while idle-state $74.4 clear) to 0	strong
+ed70	func	CALC_PURGE_BARO_FACTOR_ED70	BARO_B7 clamped 0x6D..0xCD, (x-0x6D)*8 -> 4-point table TBL 8BA8 (LIB_INTERP1D_U8) -> PURGE_BARO_FACTOR_2CD2 (0x80 = x1.0, all points 0x80 in this calibration); runs at init and slot 8	strong
+ed8a	func	RTI_PURGE_SOFT_PWM_ED8A	Called from RTI ISR (4.1 ms): 25-step software PWM (~102 ms period) of the purge solenoid on $1033 bit2 (active low, connector 2O); every 25 ticks loads PURGE_ON_STEPS_2CD0 = PURGE_DUTY_2CCF*25/256 or CAL 8BA7 (3 steps) when purge enabled and 0124/0125 nonzero; skipped in factory test mode (2CF6=A5)	strong
+ede0	func	INIT_11_EGR_INIT	Power-on init of EGR servo: zero-position learner (2CC4=0x3D samples, sum 2CC1=0, EGR_ZERO_POS_2CC3=0), stuck timer 2CCD=CAL 8C60, tip-in/out factors 2CBF/2CC6=0x80, coolant factor (EF8C), EGR_POS_2CC0 = ADC_RESULT_BUF_3 ($98, EGR position sensor) or 0x10 if variant $5E.1 (no EGR)	strong
+ee0a	func	CALC_EGR_TARGET_EE0A	Every 4.1 ms: TPS-delta tip-in/tip-out handling (TPS_DELTA $D4/$D5 vs CAL 8C66/8C67 -> 2CBF hold counter -> EGR_TRANSIENT_FACTOR_2CC6 = 0x80 / CAL 8C68 / CAL 8C69), learns EGR_ZERO_POS_2CC3 as mean of 61 samples after engine start ($43.4; out of 0x0A..0xF3 -> 0x24), base map MAP 8C6E ($53.3) or 8CF4 (load $BD-0x300 x rpm) -> EGR_MAP_2CC8, target EGR_TARGET_POS_2CC9 = 2CC3 + map*2CC7*2CC6 (0x80=1.0) when not idle/cranking/variant-off and $52.5	strong
+ef1d	func	DIAG_EGR_STUCK_EF1D	Every 4.1 ms: EGR position-following check; while |error| 2CCA >= CAL 8C61 persists (stuck timer 2CCD expires, ~1.2 s) snapshot position to 2CC5 and set EGR_FLAGS_78.7; cleared when position moves >= CAL 8C62; DTC_FLAGS_7E.4 (code 16 EGR) = $78.6 (sensor range fault) or $78.7	strong
+ef7e	func	DEC_EGR_STUCK_TIMER_EF7E	Every 32.8 ms (engine turning) decrement EGR_STUCK_TIMER_2CCD to 0	confirmed
+ef8c	func	CALC_EGR_COOLANT_FACTOR_EF8C	EGR_COOLANT_FACTOR_2CC7 = 0 below COOLANT_TEMP_B1 < CAL 8C63, CAL 8C65 (0x80) above CAL 8C64, linear in between; every 131 ms and at init	strong
+efb5	func	UPDATE_EGR_SERVO_PWM_EFB5	Every 4.1 ms: EGR position servo; range-checks EGR_POS_2CC0 (0x0A..0xF3, at idle only; 2 bad samples -> $78.6 fault, value 0xFF), error 2CCA=|pos-target|, direction $78.0 (1=open via vacuum), force-close $78.2; duty 0..25000 (EGR_DUTY_2CCB) from error with gain/deadband tables CAL 8E29 (vacuum) / 8E2D (vent) -> MCU_PWDTY1_106C (EGR vent solenoid) / MCU_PWDTY2_106D (EGR vacuum solenoid) scaled to 0..0xC3; engine stopped -> vent 100%, vacuum 0	strong
+f0c8	func	INIT_12_AC_DIAG_INIT	Power-on init: DTC_STORE_MASK_TIMER_2CEF=0x7A, AC_AFTERSTART_INHIBIT_2CE1=CAL 8D7F, PRC_TIMER_2CE3=CAL 8D78, VRIS timer (F1D3), previous-state bits $7A.3/.4/.5, code-flash index 2CF1=0x17; if TEN grounded at power-up ($55.7) start lamp check DIAG_LAMP_TIMER_2CF0=0x4C and set $83.6	strong
+f11a	func	DEC_AC_CUT_TIMERS_F11A	Every 262 ms decrement A/C timers 2CE1 (after-start), 2CDA (tip-in cut), 2CDC (launch cut), 2CDD (overheat cut) and 2CDE (overheat re-arm, only when 2CDD=0)	confirmed
+f14d	func	DEC_AC_LAUNCH_WINDOW_F14D	Every 32.8 ms decrement AC_LAUNCH_WINDOW_2CDB to 0	confirmed
+f157	func	DEC_AC_LOAD_CUT_F157	Every 65 ms decrement AC_LOAD_CUT_2CE2 to 0	confirmed
+f161	func	UPDATE_VRIS_F161	Every 8.2 ms: VRIS solenoids; index = highest RPM band bit of $41 (0..6) + 7 per throttle bits $4F.6/$4F.7 -> 3x7 table TBL 8D8D -> VRIS_MAP_VALUE_2CD9 (hi nibble, lo nibble used unless 2CD8 window), 2-bit state -> pattern table F1CF (0C,08,04,00) written to PIA PB3:PB2 (active low; PB2=VRIS1 3J, PB3=VRIS2 provision 3I)	strong
+f1cf	label	TBL_VRIS_PB_PATTERN_F1CF	PIA PB3:PB2 patterns for VRIS state 0..3: 0C (both off), 08 (VRIS1 on), 04 (VRIS2 on), 00 (both on)	confirmed
+f1d3	func	ARM_VRIS_TIMER_F1D3	Main-loop: while switch input $53.0 set, load VRIS_OVERRIDE_TIMER_2CD8 with CAL 8D87 (=1); decremented in F161	working
+f1de	func	SET_PIA_PB1_OFF_F1DE	Every 8.2 ms force PIA PB1 (IC5:10) high = output off; PB1 is only toggled in factory test mode (spare/unused output in this variant)	working
+f1e5	func	UPDATE_AC_RELAY_F1E5	Every 8.2 ms: A/C relay control on PIA PB0 (active low, connector L); request AC_REQUEST $57.3 (from A/C switch PB6/$55.6); cut timers 2CE1 after start, 2CE2 load cut, 2CDA tip-in cut (CAL 8D81), 2CDC launch cut (CAL 8D83/8D84 inside window 2CDB=CAL 8D82 after leaving idle), 2CDD/2CDE overheat cycle when $4B.2 (CAL 8D85/8D86); AC_ALLOWED $7A.7, relay on-delay 2CDF (CAL 8D79/7A/7B) and off-delay 2CE0 (CAL 8D7C/7D/7E)	strong
+f344	func	UPDATE_PRC_SOLENOID_F344	Every 8.2 ms: fuel-pressure-regulator control solenoid on PIA PB4 (active low, connector 3M, DTC 25): ON after a hot start (coolant hot $4A.6, intake air hot $50.0) while PRC_TIMER_2CE3 (CAL 8D78 x 2 s, reloaded during cranking $67.0) runs; off in TEN mode, in variant $5E.1 or when ($58.7/6 and ($47.6 or throttle $4F.5))	strong
+f382	func	DEC_PRC_TIMER_F382	Every ~2 s decrement PRC_TIMER_2CE3 to 0	confirmed
+f38c	func	UPDATE_FAN_RELAYS_F38C	Every 8.2 ms: three cooling-fan relay outputs with request bits FAN_FLAGS_7B (.0/.4/.16) and edge-triggered on-delay CAL 8D89 / off-delay CAL 8D8A: fan1 $1002 bit5 (active low) on fan-temp $4B.0 or ECT/fan-sensor faults $7E.0/$7E.5; fan2 $1002 bit4 (active high, DTC 67) on $4B.1, faults or A/C relay on; fan3 $1002 bit6 (active high); variant $5E.4 changes the fan2/3 logic; in TEN mode fans run when not in long idle; off while cranking	strong
+f504	func	SET_SPARE_OUTPUTS_OFF_F504	Every 16 ms force $1002 bits 2 and 3 high (outputs off); these two outputs are only toggled in factory test mode (unused in this variant)	working
+f511	func	UPDATE_PIA_PB5_OUTPUT_F511	Every 4.1 ms: $7A.0 = sensors OK (no ECT/IAT/TPS/AFM/knock fault) and coolant above $48.6 threshold; $7A.1 = injector group inhibit (18C/18D) or 2C0E active; PIA PB5 (IC800:7, active low) driven ON when $7A.1, else OFF when $7A.0 or $55.2 or !$55.3; load unidentified (possibly signal to A/T control unit)	working
+f56f	func	STORE_DTC_MEMORY_F56F	Main loop: ORs current fault flags into battery-backed DTC memory with complement copies: $15|=$7C, $17|=$7E, $19|=$82 ($14/$16/$18 = complements); during the first 0x7A loops after reset (2CEF) or while $55.0 only $7C&0x6F and $7E&0x80 are stored	strong
+f5a7	func	DEC_DIAG_LAMP_TIMERS_F5A7	Every 65 ms decrement DIAG_LAMP_TIMER_2CF0 and CODE_FLASH_TIMER_2CF4 to 0	confirmed
+f5ba	func	UPDATE_MIL_AND_MONITOR_F5BA	Every 16 ms (not in factory test): MIL on PORTD bit1 and monitor output PWM34 MCU_PWDTY34_16_106E ($1033 bit3); lamp check/pause via 2CF0 on TEN or engine-start transitions; normal mode: engine stopped -> both on, running -> MIL = any DTC in masks F7EE, monitor = AFM fault or O2 state ($5F.1/$61.1 by $53.0); TEN mode: monitor = switch monitor (engine off) or O2 feedback proportional duty (running), MIL flashes stored codes (long 1.2 s tens, short 0.4 s ones, 4 s gap) via tables F7A6/F7F3	strong
+f7a6	label	TBL_DTC_FLASH_BITS_F7A6	24 x (mask, address) DTC source bits scanned for code flashing ($15,$17,$19 stored, $80/$81 actuator test); order matches code numbers in F7F3	confirmed
+f7ee	label	TBL_MIL_DTC_MASKS_F7EE	MIL-lighting masks for $7C,$7E,$80,$81,$82 = DC,3F,00,00,0F (actuator codes and ignition code 01 do not light MIL)	confirmed
+f7f3	label	TBL_DTC_CODE_NUMBERS_F7F3	24 x (tens, ones) Mazda code numbers: 01,02,03,04,05,08,09,10,12,14,15,16,17,23,24,25,26,28,29,34,41,46,67,69	confirmed
+f823	func	INIT_13_ACTUATOR_CIRCUIT_TEST	Power-on output circuit check, only while TEN grounded ($1031.3=0), PIA PA0 low and no crank edge (TFLG1 IC1F): disables PWM1/2, drives all tested outputs ON, then switches one output off per step (JT_F947) and expects PIA PA4 monitor 0 at baseline / 1 per step; 2 failures set fault bit via F959 into $7C.0/$80/$81 (codes 25,26,28,29,34,67,41,46); ends via F91F	strong
+f881	func	ACTTEST_STEP0_BASELINE_F881	JT_F947[0]: baseline step, only waits one period (all outputs on, PA4 expected low; failure -> $7C.0, MIL steady)	strong
+f885	func	ACTTEST_STEP1_PRC_F885	JT_F947[1]: PIA PB4 high = PRC solenoid off (DTC 25 -> $80.0); skipped for variant $5E.1	strong
+f894	func	ACTTEST_STEP2_PURGE_F894	JT_F947[2]: $1033 bit2 high = purge solenoid off (DTC 26 -> $80.1)	strong
+f89b	func	ACTTEST_STEP3_EGR_VAC_F89B	JT_F947[3]: $1033 bit1 (PWM2 pin) high = EGR vacuum solenoid off (DTC 28 -> $80.2); skipped for variant $5E.1	strong
+f8aa	func	ACTTEST_STEP4_EGR_VENT_F8AA	JT_F947[4]: $1033 bit0 (PWM1 pin) high = EGR vent solenoid off (DTC 29 -> $80.3); skipped for variant $5E.1	strong
+f8b9	func	ACTTEST_STEP5_IAC_F8B9	JT_F947[5]: PORTA bit3 (OC5) high = IAC valve off, long settle wait 0x64 periods (DTC 34 -> $80.4)	strong
+f8c5	func	ACTTEST_STEP6_VRIS1_F8C5	JT_F947[6]: PIA PB2 high = VRIS1 solenoid off (DTC 41 -> $81.1)	strong
+f8cc	func	ACTTEST_STEP7_VRIS2_F8CC	JT_F947[7]: PIA PB3 high = VRIS2 solenoid off (DTC 46 -> $81.2)	strong
+f8d3	func	ACTTEST_STEP8_FAN_RELAY_F8D3	JT_F947[8]: $1002 bit4 low = fan relay off (DTC 67 -> $80.6)	strong
+f8da	label	ACTTEST_CHECK_RESULT_F8DA	Return address pushed before the JT_F947 dispatch: waits, checks PIA PA4 (step0 expects 0, others 1), retries once ($25), then sets the fault bit from table F959 and continues/aborts	strong
+f915	func	ACTTEST_NEXT_STEP_F915	Advance actuator-test step counter $24 (0..8), loop back to F83F, after step 8 fall into F91F	strong
+f91f	func	ACTTEST_RESTORE_OUTPUTS_F91F	End of actuator test: restores outputs to normal idle state (PA3 high, TCTL1 OC5 set-on-compare, PWM1/2 re-enabled, $1002.4 low, $1033.2 high, PIA PB1..3 high, PB4 low) and returns	strong
+f947	label	JT_F947	Jump table of 9 actuator-test step handlers (F881..F8D3), index $24, dispatched at F872 with return address F8DA	confirmed
+f959	label	TBL_ACTTEST_FAULT_BITS_F959	9 x (mask, offset from $7C) fault bits for actuator-test steps: 7C.0, 80.0, 80.1, 80.2, 80.3, 80.4, 81.1, 81.2, 80.6	confirmed
+f96b	func	ACTTEST_WAIT_OR_ABORT_F96B	Waits A periods of 512 TCNT ticks (kicking watchdog PB7); aborts the actuator test (pull return, clear $7C/$7E/$80/$81/$82, jump F91F) as soon as TEN is released ($1031.3=1), PIA PA0 high or a crank IC1 edge (TFLG1 bit2) occurs	strong
+f9bd	func	FACTORY_TEST_MODE_F9BD	Every 16 ms: factory/EOL test mode; entry when TEN grounded + PA0 high + rpm<0x2000 + ECT ADC (and/or IAT ADC) < 7 for 8 calls -> FACTORY_TEST_STATE_2CF6=A5 (output test) / 5A (IAT grounded variant) or ROM_RAM_TEST_REQ_2CF7=A5 ($53.2); A5 at rpm 0: destructive ROM checksum (word sum 8000-FFFF = AA55), RAM 0000-01FF and 2C00-2FFF pattern tests, result on MIL/monitor, then reset; output-test: selects one output (table FC7C) and one sensor value (pointer table FCC4) by switch pattern ($53/$55 vs FC58) and emits the value as pulse width on OC4 (injector A pin)	strong
+fc58	label	TBL_FACTTEST_SELECT_FC58	17 x (IC3 switches $53, $55&0x4E) patterns selecting the factory-test channel; masks at FC7A (FF,4E)	confirmed
+fc7c	label	TBL_FACTTEST_OUTPUTS_FC7C	18 x 4-byte XOR patterns (PORTD, $1002, $1033, PIA PB) applied on top of all-off base: 1002.4,1002.5,1002.6,PB2,PB3,PB0,PB5,PD1,1033.3,1033.2,1033.1,1033.0,1002.2,1002.3,PB4,none,none,none	confirmed
+fcc4	label	TBL_FACTTEST_VALUES_FCC4	18 pointers of values reported as OC4 pulse width in factory test: 0092,0094(TPS),00AB(ECT),00AF(IAT),00A9,00AD(fan sensor),00A5,2C49,010A,0096,0098(EGR pos),00A7(BARO),0112,0111,8030(option),2400(PIA PA straps),const 500,const 2400	confirmed

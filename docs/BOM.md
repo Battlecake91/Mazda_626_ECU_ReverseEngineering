@@ -30,7 +30,7 @@ This document collects the currently known component population, measured values
 | IC8 | `74HC595` | Shift register | Serial-to-parallel output register | Exact downstream function not yet fully mapped. |
 | IC9 | `74HC74AP` | Dual D flip-flop | Two-stage divider for IC7 timer clock | Divides E / bus-enable clock down; output on IC9 Pin5 feeds IC7 clock inputs via F1. |
 | IC10 | `TC5564APL` | SRAM, 8K x 8 | External RAM | Visible window selected at `0x2C00-0x2FFF` via IC17 `/Y3`. |
-| IC11 | `27C256` | EPROM, 32 KiB | Program ROM | Likely mapped at `0x8000-0xFFFF`; confirm with reset vector at dump offset `0x7FFE/0x7FFF`. |
+| IC11 | `27C256` | EPROM, 32 KiB | Program ROM | Mapped at `0x8000-0xFFFF` (confirmed by reset vector `0x8E5E`). |
 | IC13 | `TC4051BP` | 8-channel analog mux/demux | Analog multiplexing | Exact channels not fully mapped. |
 | IC17 | `74HC138AP` | 3-to-8 decoder | External peripheral decoder | Decodes A10-A12 with A13/A14 and IC1:14 select. |
 | IC20 | `74HC00AP` | Quad NAND | Bus read/OE and select logic | Generates global `/OE` from R/W and E; ROM `/CE` inverter; other signal inverters. |
@@ -65,15 +65,14 @@ This document collects the currently known component population, measured values
 | `0x2800-0x2BFF` | `IC3_INPUT_PORT` | IC3 `74HC541` | IC17 `/Y2` + global `/OE` | Read only | No | Yes | Input port from IC500/IC6. |
 | `0x2C00-0x2FFF` | `RAM_EXT` | IC10 `TC5564` RAM window | IC17 `/Y3` | R/W | No | No | External SRAM window. |
 | `0x3000-0x3FFF` | `UNUSED_DECODER_SPACE` | Not wired | IC17 `/Y4-/Y7` not connected | None | No | N/A | Decoder outputs not wired. |
-| `0x8000-0xFFFF` | `ROM_EXT` | IC11 `27C256` | ROM `/CE` via IC20 | Read | Yes | No | Probable 32 KiB EPROM mapping. Confirm with reset vector. |
+| `0x8000-0xFFFF` | `ROM_EXT` | IC11 `27C256` | ROM `/CE` via IC20 | Read | Yes | No | 32 KiB EPROM, confirmed by reset vector `0x8E5E`. |
 
 ### Internal MCU Areas from Related Datasheet Information
 
 | Address Range | Name | Access | Execute | Volatile | Notes |
 |---|---|---|---|---|---|
-| `0x0000-0x007F` | `MCU_INTERNAL_REGS` | R/W | No | Yes | Internal MCU register range, based on related datasheet information. |
-| `0x0080-0x047F` | `MCU_INTERNAL_RAM` | R/W | No | No | Internal MCU RAM, based on related datasheet information. |
-| `0x0D80-0x0FFF` | `MCU_INTERNAL_EEPROM` | R/W | No | No | Internal EEPROM range, based on related datasheet information. |
+| `0x0000-0x01FF` | `INT_RAM` | R/W | No | No | Firmware-confirmed (`INIT = $01`): internal RAM, `0000-001F` keep-alive. |
+| `0x1000-0x107F` | `MCU_REGS` | R/W | No | Yes | Firmware-confirmed register block. |
 
 ### Useful Ghidra Labels
 
@@ -769,7 +768,7 @@ This includes, unless otherwise noted:
 
 | Topic | Current State | Next Useful Action |
 |---|---|---|
-| ROM start address | Likely `0x8000-0xFFFF` for 27C256 | Confirm using reset vector at EPROM offset `0x7FFE/0x7FFF`. |
+| ROM start address | Confirmed `0x8000-0xFFFF` (reset vector `0x8E5E`) | Done - see `firmware/`. |
 | IC3 input bit semantics | Electrical sources known | Determine meaning of IC500/IC6 signals by tracing secondary board / firmware accesses. |
 | F pin output | 330 ohm small low-side driver | Determine whether MIL, diagnostic, or small relay/logical output. |
 | 3G / G distributor functions | Both ignition/distributor-related candidates | Verify exact distributor signal names by harness / oscilloscope. |

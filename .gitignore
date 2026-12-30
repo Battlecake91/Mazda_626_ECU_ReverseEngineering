@@ -1,0 +1,5 @@
+# Ghidra lock / temporary files
+*.lock
+*.lock~
+*.rep/**/*.ps
+*.rep/**/~*.bak

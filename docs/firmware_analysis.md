@@ -2,45 +2,32 @@
 
 > Working documentation. Not an official Mazda or Denso document. Confidence varies; measured project data has priority over generic internet pinouts.
 
+The complete firmware analysis now lives in [`firmware/`](firmware/README.md):
 
-## Current Firmware Context
-
-The firmware is analyzed as HC11-style code with ROM placed at `0x8000`. External peripherals are memory-mapped through the IC17 decoder and must be marked volatile in Ghidra.
-
-## Known Address Use
-
-| Address / Symbol | Notes |
+| Topic | File |
 |---|---|
-| `0x2000-0x23FF` | IC7 timer registers. |
-| `0x2400-0x27FF` | IC4 PIA registers. |
-| `0x2800-0x2BFF` | IC3 input port. |
-| `0x2C00-0x2FFF` | External SRAM window. |
-| `0x8000-0xFFFF` | EPROM ROM window. |
+| Overview, coverage, corrections | [`firmware/README.md`](firmware/README.md) |
+| Memory map, registers, I/O table | [`firmware/01_memory_map_and_io.md`](firmware/01_memory_map_and_io.md) |
+| Reset, watchdog, scheduler, ISRs | [`firmware/02_startup_scheduler_interrupts.md`](firmware/02_startup_scheduler_interrupts.md) |
+| Sensors, load, crank/cam sync | [`firmware/03_sensors_and_engine_position.md`](firmware/03_sensors_and_engine_position.md) |
+| Fuel injection | [`firmware/04_fuel_injection.md`](firmware/04_fuel_injection.md) |
+| Ignition and knock | [`firmware/05_ignition_and_knock.md`](firmware/05_ignition_and_knock.md) |
+| Idle speed control | [`firmware/06_idle_speed_control.md`](firmware/06_idle_speed_control.md) |
+| O2 loop, purge, EGR, A/C, fans, PRC, VRIS | [`firmware/07_closed_loop_and_aux_outputs.md`](firmware/07_closed_loop_and_aux_outputs.md) |
+| Fault codes, MIL, test modes, checksum | [`firmware/08_diagnostics_and_test_modes.md`](firmware/08_diagnostics_and_test_modes.md) |
+| Calibration maps and values | [`firmware/09_calibration_catalogue.md`](firmware/09_calibration_catalogue.md) |
+| RAM / register map | [`firmware/10_ram_map.md`](firmware/10_ram_map.md) |
+| Function index | [`firmware/11_function_index.md`](firmware/11_function_index.md) |
 
-## Known Labels / Variables
+## Earlier labels and what they turned out to be
 
-| Label | Current Meaning |
-|---|---|
-| `DAT_0049` | Flag/status byte used with `BRCLR`. |
-| `MEAS_ENABLE_FLAGS_67` | Measurement-enable flag byte; bit `0x10` observed. |
-| `DAT_0192` | RAM variable, likely control/measurement related. |
-| `DAT_019B` | RAM variable, likely branch/state related. |
-| `DAT_8249` | ROM constant/table value `0x1F`. |
+| Earlier label | Now | Meaning |
+|---|---|---|
+| `DAT_0049` | `STATE_FLAGS_49` | Coolant band flag bits from table `80D7` (internal RAM, not a register) |
+| `MEAS_ENABLE_FLAGS_67` | `ENGINE_FUEL_STATE_67` | One-hot engine/fuel state: 01 start, 02/08 fuel cut, 10 decel cut, 20/40 open loop, 80 closed loop |
+| `DAT_0192` | `ASYNC_INJ_PW_FCUT_RECOVER_192` | Fuel-cut recovery async pulse base (rpm x coolant tables), scaled x32 |
+| `DAT_019B` | `OUTPUT_INHIBIT_COUNTER_19B` | Timer that inhibits async pulses / accel enrichment after `58.7` falls |
+| `DAT_8249` | `CAL_TIPIN_ASYNC_PW_8249` | Tip-in async pulse width (`0x1F` x 32 ticks = 1.98 ms) |
 
-## Example Disassembly Context
-
-```asm
-bf6f 13 49 01 05    BRCLR DAT_0049,0x01,LAB_bf78
-bf73 b6 01 9b       LDAA  DAT_019b
-bf76 26 12          BNE   LAB_bf8a
-bf78 b6 01 92       LDAA  DAT_0192
-bf7b 12 67 10 03    BRSET MEAS_ENABLE_FLAGS_67,0x10,LAB_bf82
-bf7f b6 82 49       LDAA  DAT_8249
-```
-
-## Analysis Rules
-
-- Treat hardware register reads as volatile.
-- Do not collapse IC4 register order to the datasheet default; this board swaps the practical address interpretation through RS wiring.
-- Keep ROM constants separate from RAM variables.
-- Use hardware labels aggressively for decoded peripheral addresses, because they reduce nonsense in decompiled output faster than randomly naming every function `do_stuff_final`.
+The example disassembly from earlier notes (`bf6f-bf7f`) is part of `ASYNC_INJ_TIPIN_PULSE` (`0xBF2B`, formerly `MAYBE_SCHEDULE_ALL_TIMED_OUTPUTS_SCALED`): the
+asynchronous all-injector pulse that is issued when the throttle opens from idle.
