@@ -124,10 +124,69 @@ All three relays share the on-delay `8D89` and off-delay `8D8A`:
 - It stays off in TEN mode and in variant `5E.1`.
 - **Quirk:** the PIA init value `0x2F` leaves PB4 low, so the solenoid is on until the first `f344` call (about 33 ms).
 
-## VRIS (`f161`, `f1d3`)
+## VRIS - variable resonance induction system (`UPDATE_VRIS_F161`, `ARM_VRIS_TIMER_F1D3`)
 
-- PIA PB2 (VRIS 1, 3J) and PB3 (VRIS 2, 3I, not fitted on this ECU), low = on.
-- The state comes from table `8D8D` (3 throttle bands x 7 rpm bands) through the pattern table `F1CF`.
+The ECU only drives the two VRIS **solenoid valves**. They switch vacuum to the shutter-valve actuators. Whether an
+energised solenoid opens or closes its shutter valve depends on the vacuum plumbing and has to be checked on the engine.
+
+| Solenoid | Output | Connector | Polarity | DTC (actuator test) |
+|---|---|---|---|---|
+| VRIS 1 | PIA PB2 (`$2401.2`) | 3J | low = energised | 41 (step 6) |
+| VRIS 2 | PIA PB3 (`$2401.3`) | 3I (driver **not populated** on this ECU) | low = energised | 46 (step 7) |
+
+At power-up both outputs are off: the PIA init value `0x2F` sets PB2/PB3 high.
+
+### Logic (every 8.2 ms, slot 1)
+
+1. **rpm band** = highest set bit of `RPM_BAND_FLAGS_41`. Thresholds are rpm8 values with hysteresis (`80BB-80C6`):
+
+   | Band | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+   |---|---|---|---|---|---|---|---|
+   | rpm | < 500 | 500-1875 | 1875-2688 | 2688-3250 | 3250-4250 | 4250-6250 | >= 6250 |
+
+   The switch-off points are 94 rpm lower; for 500 rpm it is 188 rpm lower.
+2. **Throttle row** = `+7` if `4F.6`, and another `+7` if `4F.7` is also set.
+   - `4F.6` has threshold 0 (`CAL 8120`), so it is always set and row 0 is never used.
+   - `4F.7` is set at TPS >= 133 counts above the learned closed position (`CAL 8122`, about 2.6 V, near full throttle), with a hysteresis of 6 counts.
+3. `VRIS_MAP_VALUE_2CD9 = TBL_VRIS_STATE_8D8D[row x 7 + band]`.
+4. state = (high nibble | low nibble) & 3. During the override window only the high nibble is used (see below).
+5. `TBL_VRIS_PB_PATTERN_F1CF` = `0C 08 04 00` gives PB3:PB2:
+   - state 0 = both off;
+   - state 1 = VRIS 1 on;
+   - state 2 = VRIS 2 on;
+   - state 3 = both on.
+
+### Resulting switching map (this calibration)
+
+| Throttle | < 500 | 500-1875 | 1875-2688 | 2688-3250 | 3250-4250 | 4250-6250 | >= 6250 rpm |
+|---|---|---|---|---|---|---|---|
+| part load (< ~2.6 V above closed) | off | VRIS 1 | VRIS 1 | VRIS 1 | VRIS 1 | VRIS 1 | VRIS 1 |
+| near full load (>= ~2.6 V above closed) | off | off | off | off | VRIS 1 | VRIS 1 + VRIS 2 | off |
+
+Raw table `8D8D` (row 0 is unreachable):
+
+```text
+row 0: 00 10 10 10 10 10 10
+row 1: 00 10 10 10 10 10 10
+row 2: 00 00 00 00 10 30 00
+```
+
+What this means:
+- At part load VRIS 1 is energised above 500 rpm. Only at near full load is the intake switched by rpm.
+- The calibration requests VRIS 2 at full load between 4250 and 6250 rpm, although its driver is not fitted on this ECU. The data set is probably shared with variants that have VRIS 2.
+- Above 6250 rpm at full load both solenoids are released. This is how the table reads; whether it is intended can not be told from the code.
+
+### Override window
+
+- `ARM_VRIS_TIMER_F1D3` (main loop) reloads `VRIS_OVERRIDE_TIMER_2CD8` with `CAL 8D87` (= 1) while switch input `53.0` is set.
+- `UPDATE_VRIS_F161` decrements the timer.
+- While the timer is non-zero, TPS >= 133 counts (`4F.1`, `CAL 8124`) and vehicle speed is below `52.4` (`CAL 813C`), only the high nibble of the table value is used.
+- All low nibbles are 0 in this calibration, so the override has **no effect** here.
+
+### Open points
+
+- Polarity: does an energised solenoid open or close the shutter valve? Apply 12 V to 3J, or ground the PB2 driver, and watch the actuator.
+- The physical meaning of switch input `53.0`.
 
 ## Other outputs
 

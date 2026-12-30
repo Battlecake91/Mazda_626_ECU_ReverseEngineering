@@ -568,7 +568,7 @@
 8d89	label	CAL_FAN_ON_DELAY_8D89	scalar u8 = 0x0A (10) = 82 ms. Fan relay on-delay (x8.2 ms)	strong
 8d8a	label	CAL_FAN_OFF_DELAY_8D8A	scalar u8 = 0x07 (7) = 57 ms. Fan relay off-delay (x8.2 ms)	strong
 8d8b	label	CAL_UNUSED_8D8B	Unreferenced 2 bytes (02 06) between fan scalars and VRIS table; no code reference, not 0x3F fill: unused/spare constants	unknown
-8d8d	label	TBL_VRIS_STATE_8D8D	3x7 bytes 0x8D8D-0x8DA1 (f18d): index rpm band of $41 (0..6) + 7*($4F.6) + 7*($4F.6&$4F.7); hi|lo nibble state -> F1CF PB3:PB2 pattern (1=VRIS1 on, 3=both); VRIS1 on only at full-throttle row in bands 4-5 here	strong
+8d8d	label	TBL_VRIS_STATE_8D8D	3x7 bytes 0x8D8D-0x8DA1 (UPDATE_VRIS_F161): index = rpm band of $41 (0..6) + 7*($4F.6) + 7*($4F.6&$4F.7); state = (hi|lo nibble)&3 -> F1CF pattern on PB3:PB2 (1=VRIS1, 2=VRIS2, 3=both, active low). Part load: VRIS1 on from 500 rpm; near full load (TPS>=133 counts): off <3250, VRIS1 3250-4250, VRIS1+2 4250-6250, off >=6250. Row 0 unreachable ($4F.6 always set)	strong
 8da2	label	PAD_3F_8DA2	Padding 0x8DA2-0x8E0F (110 bytes of 0x3F fill), unreferenced	confirmed
 8e10	label	CAL_IDLE_TPS_DEFAULT_8E10	scalar u8 = 0xBE (190). Default learned closed-throttle TPS (KAM 0003)	strong
 8e11	label	CAL_COOLANT_FAILSAFE_8E11	scalar u8 = 0x90 (144). Coolant substitute for 2CBB on sensor fault	strong

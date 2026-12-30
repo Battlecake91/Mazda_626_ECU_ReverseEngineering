@@ -2618,7 +2618,7 @@ Index = highest set bit of RPM_BAND_FLAGS_41 (0..6) + 7 if $4F.6 + 7 more if als
 
 | throttle row \ rpm band ($41) | band0 (<500) | band1 (500-1875) | band2 (1875-2687) | band3 (2687-3250) | band4 (3250-4250) | band5 (4250-6250) | band6 (>=6250) |
 |---|---|---|---|---|---|---|---|
-| row0: !$4F.6 (+0) | 0x00 | 0x10 | 0x10 | 0x10 | 0x10 | 0x10 | 0x10 |
+| row0: !$4F.6 (+0), unreachable because CAL 8120 = 0 keeps $4F.6 set | 0x00 | 0x10 | 0x10 | 0x10 | 0x10 | 0x10 | 0x10 |
 | row1: $4F.6 & !$4F.7 (+7) | 0x00 | 0x10 | 0x10 | 0x10 | 0x10 | 0x10 | 0x10 |
 | row2: $4F.6 & $4F.7 (+14) | 0x00 | 0x00 | 0x00 | 0x00 | 0x10 | 0x30 | 0x00 |
 

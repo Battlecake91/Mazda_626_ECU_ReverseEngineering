@@ -49,4 +49,5 @@
 |---|---|---|
 | Checksum balance word | Needed for modified calibrations: word sum `8000-FFFF` must stay `AA55` | Verify that `FFBE` (unreferenced) is the intended balance word |
 | `0xE9BA` `LDX $00` | Probable original firmware bug in the idle integrator cap | Compare with other KL05 ROM revisions if available |
+| VRIS solenoid polarity | Firmware energises VRIS 1 (PB2, 3J) at part load above 500 rpm and only at 3250-6250 rpm at full load | Energise 3J and watch whether the shutter valve opens or closes |
 | SE074 pin 7 / PTM polarity | PTM one-shot output polarity vs active-low OC outputs | Scope IC701:4 and IC700:4 during injection |

@@ -12612,7 +12612,6 @@ void ACTTEST_STEP1_PRC_F885(void)
 
 {
   byte bVar1;
-  undefined1 uVar2;
   undefined2 in_stack_00000000;
   
   bVar1 = PIA_PORTB_DDRB;
@@ -12620,42 +12619,7 @@ void ACTTEST_STEP1_PRC_F885(void)
   if ((~VARIANT_CODE_STRAPS_5E & 2) == 0) {
     return;
   }
-  if (8 < (byte)(TMP_Y_SAVE_24 + 1)) {
-    bVar1 = HC11_PORTA_1000;
-    HC11_PORTA_1000 = bVar1 | 8;
-    bVar1 = HC11_TCTL1_1020;
-    HC11_TCTL1_1020 = bVar1 | 3;
-    bVar1 = MCU_PWEN_1063;
-    MCU_PWEN_1063 = bVar1 | 3;
-    bVar1 = MCU_PORT_1002;
-    MCU_PORT_1002 = bVar1 & 0xef;
-    bVar1 = MCU_PORT_1033_PWMPINS_MUXSEL;
-    MCU_PORT_1033_PWMPINS_MUXSEL = bVar1 | 4;
-    bVar1 = PIA_PORTB_DDRB;
-    PIA_PORTB_DDRB = bVar1 | 0xe;
-    bVar1 = PIA_PORTB_DDRB;
-    PIA_PORTB_DDRB = bVar1 & 0xef;
-    return;
-  }
-  DAT_0025 = 0;
-  TMP_Y_SAVE_24 = TMP_Y_SAVE_24 + 1;
-  WATCHDOG_KICK_PIA_PB7(in_stack_00000000);
-  ACTTEST_WAIT_OR_ABORT_F96B(1);
-  uVar2 = 2;
-  bVar1 = HC11_PORTA_1000;
-  if ((bVar1 & 8) != 0) {
-    uVar2 = 100;
-  }
-  bVar1 = HC11_PORTA_1000;
-  HC11_PORTA_1000 = bVar1 & 0xf7;
-  bVar1 = PIA_PORTB_DDRB;
-  PIA_PORTB_DDRB = bVar1 & 0xe3;
-  bVar1 = MCU_PORT_1002;
-  MCU_PORT_1002 = bVar1 | 0x10;
-  bVar1 = MCU_PORT_1033_PWMPINS_MUXSEL;
-  MCU_PORT_1033_PWMPINS_MUXSEL = bVar1 & 0xf8;
-  ACTTEST_WAIT_OR_ABORT_F96B(uVar2);
-  (**(code **)((short)&JT_F947 + (ushort)(byte)(TMP_Y_SAVE_24 << 1)))();
+  ACTTEST_NEXT_STEP_F915(in_stack_00000000);
   return;
 }
 
@@ -12684,7 +12648,6 @@ void ACTTEST_STEP3_EGR_VAC_F89B(void)
 
 {
   byte bVar1;
-  undefined1 uVar2;
   undefined2 in_stack_00000000;
   
   bVar1 = MCU_PORT_1033_PWMPINS_MUXSEL;
@@ -12692,42 +12655,7 @@ void ACTTEST_STEP3_EGR_VAC_F89B(void)
   if ((~VARIANT_CODE_STRAPS_5E & 2) == 0) {
     return;
   }
-  if (8 < (byte)(TMP_Y_SAVE_24 + 1)) {
-    bVar1 = HC11_PORTA_1000;
-    HC11_PORTA_1000 = bVar1 | 8;
-    bVar1 = HC11_TCTL1_1020;
-    HC11_TCTL1_1020 = bVar1 | 3;
-    bVar1 = MCU_PWEN_1063;
-    MCU_PWEN_1063 = bVar1 | 3;
-    bVar1 = MCU_PORT_1002;
-    MCU_PORT_1002 = bVar1 & 0xef;
-    bVar1 = MCU_PORT_1033_PWMPINS_MUXSEL;
-    MCU_PORT_1033_PWMPINS_MUXSEL = bVar1 | 4;
-    bVar1 = PIA_PORTB_DDRB;
-    PIA_PORTB_DDRB = bVar1 | 0xe;
-    bVar1 = PIA_PORTB_DDRB;
-    PIA_PORTB_DDRB = bVar1 & 0xef;
-    return;
-  }
-  DAT_0025 = 0;
-  TMP_Y_SAVE_24 = TMP_Y_SAVE_24 + 1;
-  WATCHDOG_KICK_PIA_PB7(in_stack_00000000);
-  ACTTEST_WAIT_OR_ABORT_F96B(1);
-  uVar2 = 2;
-  bVar1 = HC11_PORTA_1000;
-  if ((bVar1 & 8) != 0) {
-    uVar2 = 100;
-  }
-  bVar1 = HC11_PORTA_1000;
-  HC11_PORTA_1000 = bVar1 & 0xf7;
-  bVar1 = PIA_PORTB_DDRB;
-  PIA_PORTB_DDRB = bVar1 & 0xe3;
-  bVar1 = MCU_PORT_1002;
-  MCU_PORT_1002 = bVar1 | 0x10;
-  bVar1 = MCU_PORT_1033_PWMPINS_MUXSEL;
-  MCU_PORT_1033_PWMPINS_MUXSEL = bVar1 & 0xf8;
-  ACTTEST_WAIT_OR_ABORT_F96B(uVar2);
-  (**(code **)((short)&JT_F947 + (ushort)(byte)(TMP_Y_SAVE_24 << 1)))();
+  ACTTEST_NEXT_STEP_F915(in_stack_00000000);
   return;
 }
 
@@ -12741,7 +12669,6 @@ void ACTTEST_STEP4_EGR_VENT_F8AA(void)
 
 {
   byte bVar1;
-  undefined1 uVar2;
   undefined2 in_stack_00000000;
   
   bVar1 = MCU_PORT_1033_PWMPINS_MUXSEL;
@@ -12749,42 +12676,7 @@ void ACTTEST_STEP4_EGR_VENT_F8AA(void)
   if ((~VARIANT_CODE_STRAPS_5E & 2) == 0) {
     return;
   }
-  if (8 < (byte)(TMP_Y_SAVE_24 + 1)) {
-    bVar1 = HC11_PORTA_1000;
-    HC11_PORTA_1000 = bVar1 | 8;
-    bVar1 = HC11_TCTL1_1020;
-    HC11_TCTL1_1020 = bVar1 | 3;
-    bVar1 = MCU_PWEN_1063;
-    MCU_PWEN_1063 = bVar1 | 3;
-    bVar1 = MCU_PORT_1002;
-    MCU_PORT_1002 = bVar1 & 0xef;
-    bVar1 = MCU_PORT_1033_PWMPINS_MUXSEL;
-    MCU_PORT_1033_PWMPINS_MUXSEL = bVar1 | 4;
-    bVar1 = PIA_PORTB_DDRB;
-    PIA_PORTB_DDRB = bVar1 | 0xe;
-    bVar1 = PIA_PORTB_DDRB;
-    PIA_PORTB_DDRB = bVar1 & 0xef;
-    return;
-  }
-  DAT_0025 = 0;
-  TMP_Y_SAVE_24 = TMP_Y_SAVE_24 + 1;
-  WATCHDOG_KICK_PIA_PB7(in_stack_00000000);
-  ACTTEST_WAIT_OR_ABORT_F96B(1);
-  uVar2 = 2;
-  bVar1 = HC11_PORTA_1000;
-  if ((bVar1 & 8) != 0) {
-    uVar2 = 100;
-  }
-  bVar1 = HC11_PORTA_1000;
-  HC11_PORTA_1000 = bVar1 & 0xf7;
-  bVar1 = PIA_PORTB_DDRB;
-  PIA_PORTB_DDRB = bVar1 & 0xe3;
-  bVar1 = MCU_PORT_1002;
-  MCU_PORT_1002 = bVar1 | 0x10;
-  bVar1 = MCU_PORT_1033_PWMPINS_MUXSEL;
-  MCU_PORT_1033_PWMPINS_MUXSEL = bVar1 & 0xf8;
-  ACTTEST_WAIT_OR_ABORT_F96B(uVar2);
-  (**(code **)((short)&JT_F947 + (ushort)(byte)(TMP_Y_SAVE_24 << 1)))();
+  ACTTEST_NEXT_STEP_F915(in_stack_00000000);
   return;
 }
 

@@ -1045,7 +1045,7 @@ CAL_FAN_OFF_DELAY_8D8A:
   8d8a  07         undefined1 07h                           ; scalar u8 = 0x07 (7) = 57 ms. Fan relay off-delay (x8.2 ms) [strong]
 8d8b  ?? undefined x2 : 02 06
 TBL_VRIS_STATE_8D8D:
-  8d8d  00         undefined1 00h                           ; 3x7 bytes 0x8D8D-0x8DA1 (f18d): index rpm band of $41 (0..6) + 7*($4F.6) + 7*($4F.6&$4F.7); hi|lo nibble state -> F1CF PB3:PB2 pattern (1=VRIS1 on, 3=both); VRIS1 on only at full-throttle row in bands 4-5 here [strong]
+  8d8d  00         undefined1 00h                           ; 3x7 bytes 0x8D8D-0x8DA1 (UPDATE_VRIS_F161): index = rpm band of $41 (0..6) + 7*($4F.6) + 7*($4F.6&$4F.7); state = (hi|lo nibble)&3 -> F1CF pattern on PB3:PB2 (1=VRIS1, 2=VRIS2, 3=both, active low). Part load: VRIS1 on from 500 rpm; near full load (TPS>=133 counts): off <3250, VRIS1 3250-4250, VRIS1+2 4250-6250, off >=6250. Row 0 unreachable ($4F.6 always set) [strong]
 8d8e  ?? undefined x6 : 10 10 10 10 10 10
 DAT_8d94:
   8d94  00         undefined1 00h
