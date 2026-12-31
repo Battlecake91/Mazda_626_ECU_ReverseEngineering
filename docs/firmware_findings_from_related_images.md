@@ -1,6 +1,8 @@
 # Firmware Findings From Related KL / KF Images
 
 > Contributed notes, not measured on this board. They come from disassembling `firmware/ECU_079753-1815.bin` from this repository together with a set of related Denso images (KF11-C, KL01_C, KL07_C, KL31_F, KL55, KL59, KL85AZ). Each item says how it was established. Treat anything marked *inferred* as a hypothesis.
+>
+> The complete analysis of this image is in [`docs/firmware/`](firmware/README.md). This file keeps the comparison with the related images, the factory terminal names and the notes from KF11-C. Where the two differ, `docs/firmware/` has been checked against this image.
 
 ## 1. Answers to items in `open_questions.md`
 
@@ -76,12 +78,21 @@ Seven inputs are converted directly by the MCU (16-bit results at `0x1040-0x104C
 |---|---|---|---|
 | `0x1040` | `0x92` | Airflow meter | 08 |
 | `0x1042` | `0x94` | Throttle sensor | 12 |
+| `0x1044` | `0x96` | Read only as a digital level (switch / coding input) | none |
+| `0x1046` | `0x98` | EGR valve position sensor | 16 |
+| `0x1048` | `0x9A` | Read but not used | none |
+| `0x104A` | `0x9C` | O2 sensor 2 (bank B/D/F, PTM-timed injectors) | 15, 17 |
+| `0x104C` | `0x9E` | O2 sensor 1 (bank A/C/E, MCU-timed injectors) | 23, 24 |
+| switch ch. 0 | `0xA3` | Read but not used | none |
 | switch ch. 1 | `0xA5` | Knock sensor level | 05 |
 | switch ch. 2 | `0xA7` | Barometric pressure (sensor inside the ECU) | 14 |
 | switch ch. 3 | `0xA9` | Battery voltage | none |
 | switch ch. 4 | `0xAB` | Coolant temperature | 09 |
 | switch ch. 5 | `0xAD` | Coolant temperature for the fan | 69 |
 | switch ch. 6 | `0xAF` | Intake air temperature | 10 |
+| switch ch. 7 | `0xA9` | Battery voltage (stored into the same variable as ch. 3) | none |
+
+The rows for `0x1044-0x104C`, switch ch. 0 and switch ch. 7 were added from the analysis in `docs/firmware/03_sensors_and_engine_position.md`.
 
 Which connector pin feeds which channel is not visible in the firmware; the board tracing in this repository could close that.
 
@@ -121,7 +132,7 @@ row 2 : 00 10 10 10 10 10 10
 row 3 : 00 00 00 00 10 30 00
 ```
 
-Fault codes this image can report: 01-05, 08-10, 12, 14-17, 23-26, 28, 29, 34, 41, 46, 67, 69.
+Fault codes in this image's code table: 01-05, 08-10, 12, 14-17, 23-26, 28, 29, 34, 41, 46, 67, 69. Code 01 (IGF) cannot actually be reported here: nothing in this image sets its flag bit (`0x7C` bit 1).
 
 ## 8. Rev limiter and injector drive
 
@@ -129,7 +140,8 @@ An earlier version of this document listed both as not found.
 
 **Rev limiter: fuel cut at 7500 rpm, 5500 rpm on a very cold engine.**
 
-- The routine at `0xAC57` copies a limit into RAM `0xFF`: the byte at `0x806F` (240 = 7500 rpm) normally, the byte at `0x806E` (176 = 5500 rpm) while the coolant flag for about -15 C is clear (threshold byte 40 at `0x80CD`; temperature scale: degrees C = value x 0.625 - 40).
+- The routine at `0xAC57` copies a limit into RAM `0xFF`: the byte at `0x806F` (240 = 7500 rpm) normally, the byte at `0x806E` (176 = 5500 rpm) while the coolant flag for about -15 C is clear (threshold byte 40 at `0x80CB`, bit 2 of the coolant flag byte `0x48`; temperature scale: degrees C = value x 0.625 - 40).
+- The cold limit is also used when the coolant sensor has a fault (`0x7E` bit 0) and `0x018E` is non-zero (`0xAC5E`/`0xAC63`).
 - The rpm byte (31.25 rpm per bit) is compared with RAM `0xFF`; above it, the fuel mode byte is set to "cut" and the injection sequencer skips every injector.
 - The limit goes through a RAM byte, so a search for a direct rpm comparison against calibration does not find it.
 - Read from this image; the mode logic was traced in KF11-C, which has the same routine.
@@ -156,7 +168,7 @@ The whole KF11-C program (same program family, 2.0 V6) has since been read instr
 
 **Time base.** One MCU timer count = 2 us and the periodic interrupt = 4.096 ms. *Inferred* from the engine-speed arithmetic, a fixed read compensation in the crank interrupt and the fault-code flash timing. It fits the 8 MHz crystal documented here.
 
-**IC3 input port `0x2800` (question "IC3 bit semantics").** Each bit is accepted after two equal samples. Bits 2-5 are inverted in software (1 = pin low).
+**IC3 input port `0x2800` (question "IC3 bit semantics").** Each bit is accepted after two equal samples. Bits 2-5 are inverted in software (1 = pin low). In KL05_C the XOR mask depends on the variant (`0xACAD`): `FC`, `7C`, `BC` or `3C`. Bits 2-5 are always inverted; bit 7 is inverted while `0x5D` bit 1 is clear (`0x8030` = `0x41`, so in this image); bit 6 is inverted unless one of the strap bits `0x5E` bits 1-3 is set.
 
 | Bit | Meaning | Factory pin | Confidence |
 |---|---|---|---|
