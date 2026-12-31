@@ -1,4 +1,4 @@
-# KL05 Firmware Reverse Engineering (`ECU_079753-1815.bin`, ROM ID `1KL05_C`)
+# KL05 Firmware Reverse Engineering (`ECU_079753-1815.bin`, ROM ID `KL05_C`, build date 1992-03-31)
 
 > Working documentation. Not an official Mazda or Denso document. Everything here comes from static analysis of the
 > 32 KiB EPROM image (Ghidra 12.2 with the `ghidra-hc11-lang` SLEIGH module). Nothing was executed on hardware.
@@ -72,6 +72,18 @@ and at the end of each chapter.
 | `INJ_DELAY_GROUP_EVEN/ODD_12A/12C` | Final injector pulse widths per bank (A/C/E, B/D/F). |
 | PWM ch3+4 (`$106E`) = IAC valve | IAC is PA3/OC5. PWM ch3+4 is the diagnosis monitor output (`$1033` bit3). |
 | `0x2401` bit7 = external A20 candidate | Confirmed external watchdog strobe, toggled only while the main loop is alive. |
+| `$1002` bit7 = sync fallback / ignition bypass | Crank signal select NE1 / NE2, consistent with DTC 02 = NE2 and 04 = NE1 (from PR #1). |
+
+## Contributions
+
+[PR #1](https://github.com/Battlecake91/Mazda_626_ECU_ReverseEngineering/pull/1) by Pavel Hrolovich
+(`docs/firmware_findings_from_related_images.md`) compares this image with related KL / KF images. These points
+from it are adopted here after checking them against this image:
+
+- **ROM header:** `KL05_C` at `0x800A`, build date `92 03 31` (BCD) at `0x8007`.
+- **Factory test entry:** needs a simulated engine speed of at least 8000 rpm.
+- **`$1002` bit7:** NE1/NE2 crank signal select, so DTC 02 = NE2, 04 = NE1 and 01 = IGF.
+- **Alternatives, not yet adopted:** a coolant scale and a different spark TDC offset (chapters 5 and 9).
 
 ## Notable finding
 

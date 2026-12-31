@@ -13,7 +13,7 @@
 | `0x2400-0x2403` | IC4 HD63B21 PIA, RS lines swapped: `2400` PRA/DDRA, `2401` PRB/DDRB, `2402` CRA, `2403` CRB | confirmed by init sequence |
 | `0x2800` | IC3 74HC541 input buffer (read only) | confirmed |
 | `0x2C00-0x2FFF` | IC10 SRAM window. Variables `0x2C00-0x2CFB`, stack top `0x2EFF` (`LDS #$2EFF`) | confirmed |
-| `0x8000-0x8E5D` | Calibration data (scalars, tables, maps) | confirmed |
+| `0x8000-0x8E5D` | Calibration data (scalars, tables, maps). Header: `0x8007-0x8009` build date `92 03 31` (BCD), `0x800A-0x800F` ASCII `KL05_C` | confirmed |
 | `0x8E5E-0xFFBD` | Program code, gaps filled with `0x3F` (SWI) | confirmed |
 | `0xFFBE-0xFFBF` | Unreferenced word `FA63` between code and vectors, most likely the checksum balance word (word sum `8000-FFFF` = `AA55`, confirmed) | strong |
 | `0xFFC0-0xFFFF` | Interrupt vectors (see chapter 2) | confirmed |
@@ -30,7 +30,7 @@ system registers sit at their usual offsets. `$1040-$107F` matches the MC68HC11P
 | Register | Use in this firmware | Conf. |
 |---|---|---|
 | `$1000` PORTA | PA0 = IC3 (VSS), PA1 = IC2 (cam), PA2 = IC1 (crank), PA3 = OC5 (IAC), PA4/5/6 = OC4/3/2 (injectors A/C/E), PA7 = OC1 (IGT) | strong |
-| `$1002`/`$1003` | Custom data port + DDR (`AE`/`FE`). Bits: 1 = "rpm < 500" output (fuel pump relay *candidate*), 4/5/6 = fan relays, 7 = sync-fallback / ignition backup-mode output, 2/3 = spare (held off) | strong / working |
+| `$1002`/`$1003` | Custom data port + DDR (`AE`/`FE`). Bits: 1 = "rpm < 500" output (fuel pump relay *candidate*), 4/5/6 = fan relays, 7 = crank signal select NE1 (1) / NE2 (0), 2/3 = spare (held off) | strong / working |
 | `$1008`/`$1009` PORTD/DDRD | PD1 = MIL lamp, PD5 = latch strobe of the SPI knock-threshold device, PD3/PD4 = SPI | strong |
 | `$100C`/`$100D` OC1M/OC1D | OC1 controls PA7 only; OC1D bit7 selects dwell start / spark edge | strong |
 | `$100E` TCNT | Free-running timer, 2 us per tick | strong |
@@ -59,7 +59,7 @@ system registers sit at their usual offsets. `$1040-$107F` matches the MC68HC11P
 | Crank position (Ne) | PA2 / TIC1, both edges | One edge every 60 deg crank, 12 per cycle. ISR `0x9397` | strong |
 | Cam / cylinder (G) | PA1 / TIC2, both edges | Level sampled on each crank edge, transitions define phase 0 / 6 | strong |
 | Vehicle speed | PA0 / TIC3 | Rising edges counted, 1.5 ms glitch filter, summed over 3 TOF windows | strong |
-| Auxiliary pulse | custom vector `FFD2` (TFLG2 bit1) | Counted only in sync-fallback mode as plausibility check (IGf-like feedback *candidate*) | working |
+| Second crank signal (NE2 candidate) | custom vector `FFD2` (TFLG2 bit1) | Counted while NE1 is selected; NE2 must deliver more than 15 pulses per 18 crank edges before `$1002.7` switches TIC1 to it | strong |
 
 ### Analog inputs (ADC AN0-AN6 direct, AN7 = IC13 TC4051 output X0-X7)
 
@@ -114,5 +114,5 @@ system registers sit at their usual offsets. `$1040-$107F` matches the MC68HC11P
 | PIA PB5 | `$2401` bit5 -> IC800:7 | low = on | Active during injection cut, cold engine or sensor faults (A/T signal *candidate*) | open | working |
 | PIA PB1, `$1002` bits 2/3 | - | - | Held off (spare) | - | strong |
 | External watchdog | PIA PB7 -> A20 | toggle | Strobed only while the main loop is alive | - | confirmed |
-| Sync-fallback / backup | `$1002` bit7 | high = fallback | Set when unsynchronised / below 500 rpm / TEN; selects alternative ignition reference | open | working |
+| Crank signal select | `$1002` bit7 | 1 = NE1, 0 = NE2 | NE1 while starting, below 500 rpm, on crank/sync faults or with TEN; NE2 once synchronised and verified (interpretation from PR #1) | - | strong |
 | Knock threshold | SPI + PD5 latch | 8-bit level | Threshold / noise reference for knock interface | - | strong |

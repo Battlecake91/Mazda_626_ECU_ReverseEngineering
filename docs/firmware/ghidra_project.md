@@ -62,6 +62,7 @@ analyzeHeadless <projdir> KL05 -process -scriptPath ghidra/scripts \
 | `ApplyNames.java` | Applies `ghidra/symbols/[0-3]*.tsv` (default: `../symbols` next to the script) |
 | `Export.java` | Writes `listing.txt`, `decompiled.c`, `functions.txt` and `stats.txt` to `<outdir>` |
 | `ExportSymbols.java` / `ExportGzf.java` | Write `all_symbols.tsv` / the `.gzf` archive |
+| `gen_docs.py` | Regenerates `docs/firmware/10_ram_map.md` and `11_function_index.md` from `all_symbols.tsv` + `functions.txt` (plain Python) |
 
 The input text files are read from the script directory. Do not run `ApplyNames.java` with `all_symbols.tsv` in the
 same directory as the numbered files, or it is applied twice; that is harmless, but slower.

@@ -20,7 +20,7 @@ SHEET_NOTES = {
         "PA4/PA5/PA6 = OC4/OC3/OC2 injectors A/C/E (-> IC700) | PA7 = OC1 IGT ignition output",
         "PD1 = MIL lamp | PD5 = latch strobe of SPI knock-threshold device | PD3/PD4 = SPI MOSI/SCK | "
         "AN0 airflow meter | AN1 TPS | AN2 digital level | AN3 EGR position | AN4 unused | AN5/AN6 O2 sensors | AN7 = IC13 mux output",
-        "$1002: b1 rpm<500 (fuel pump relay candidate, 3T), b4/b5/b6 fan relays, b7 sync-fallback output | "
+        "$1002: b1 rpm<500 (fuel pump relay candidate, 3T), b4/b5/b6 fan relays, b7 crank signal select NE1/NE2 | "
         "$1031: b3 TEN input, b1 ignition/knock window | $1033: b0 EGR vent (PWM1), b1 EGR vacuum (PWM2), "
         "b2 purge, b3 diagnosis monitor (PWM3+4), b5-b7 IC13 select A/B/C",
         "These signals reach the drivers via IC1 pins 3/4/5/6/25/26/27/57/58/59/60/80 (drawn) - which bit is on which pin is open.",

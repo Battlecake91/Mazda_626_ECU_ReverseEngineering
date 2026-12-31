@@ -7,10 +7,10 @@
 
 | Code | Flag bit | Detected in | Meaning | Lights MIL |
 |---|---|---|---|---|
-| 01 | `7C.1` | **never set** in this firmware (only `BSET`/`STAA` writers of `7C` are listed in the text below) | Ignition (reserved, detection not implemented in this calibration) | no |
-| 02 | `7C.6` | TIC2 ISR `a3e1`, `a429` | Ne (crank) signal missing | yes |
+| 01 | `7C.1` | **never set** in this firmware (only `BSET`/`STAA` writers of `7C` are listed in the text below) | IGF ignition confirmation (Mazda code 01; detection not present in this image) | no |
+| 02 | `7C.6` | TIC2 ISR `a3e1`, `a429`, NE2 pulse check `a3ab` | NE2 crank signal missing (NE2 selected, or NE2 check failed) | yes |
 | 03 | `7C.3` | sync `a19d` | G (cam) signal / sync lost | yes |
-| 04 | `7C.2` | `a3e1`, `a429` | Crank signal missing while in sync-fallback mode | yes |
+| 04 | `7C.2` | `a3e1`, `a429` | NE1 crank signal missing (NE1 selected by `$1002.7`) | yes |
 | 05 | `7C.4` | `9e32` | Knock interface (mux X1 outside 1.25..3.75 V) | yes |
 | 08 | `7C.7` | `9ad7` | Airflow meter (raw < `0x29`) | yes |
 | 09 | `7E.0` | `9d41` | Coolant temperature sensor | yes |
@@ -99,7 +99,7 @@ PA4 is probably a common driver monitor line from the output driver ICs. This st
 
 ## Factory / end-of-line test mode (`FACTORY_TEST_MODE_F9BD`, every 65 ms)
 
-**Entry:** TEN grounded, PA0 high, rpm < 0x2000, and the coolant ADC < 7 (sensor shorted to ground). Alternatively the IAT ADC < 7 with the idle switch open. The condition must hold for 8 calls.
+**Entry:** TEN grounded, starter input PA0 high, engine speed **at least 0x2000 (8000 rpm, simulated on the bench)** (`f9e8 CPD #$2000` / `BCS` aborts below it), and the coolant ADC < 7 (sensor shorted to ground). Alternatively the IAT ADC < 7 with the idle switch open. The condition must hold for 8 calls.
 
 **ROM/RAM test** (`2CF7 = A5`):
 - ROM: the 16-bit word sum of `8000-FFFF` must be `AA55`.
@@ -120,7 +120,7 @@ Leaving TEN after an `A5` test triggers a jump to RESET.
 ## ROM checksum
 
 - The 16-bit big-endian word sum over `0x8000-0xFFFF` must be **`0xAA55`**. This is confirmed on this dump.
-- The balancing word is most likely **`0xFFBE`** (`FA63`, unreferenced, between the code and the vectors). `0x8005-0x8008` are unreferenced as well.
+- The balancing word is most likely **`0xFFBE`** (`FA63`, unreferenced, between the code and the vectors). The ROM header (`0x8005-0x800F`) is not read either: `97 00`, then the build date `92 03 31` and `KL05_C`. The fill word at `0x8000` (`3F3F`) could also serve as balance word.
 - Any calibration change has to re-balance this word, or the factory ROM test fails.
 - The normal running code does **not** check the checksum.
 

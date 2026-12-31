@@ -9,15 +9,15 @@ Common scalings used below:
 | Quantity | Scaling | Conf. |
 |---|---|---|
 | Engine speed `DE` | rpm x 1.024; 8-bit forms 31.25 rpm/count; standard rpm axis = 14 points 500..7000 rpm | confirmed |
-| Spark advance | 0.234 deg crank/count, `0x49` = spark at event B; deg BTDC = 10 + (v - 73) x 0.234 (**10 deg BTDC for event B is an assumption**) | strong |
+| Spark advance | 0.234 deg crank/count, `0x49` = spark at event B; deg BTDC = 10 + (v - 73) x 0.234 (**10 deg BTDC for event B is an assumption**). Alternative from PR #1: (v - 43) x 0.234 | strong (step) / working (offset) |
 | Injector times | 2 us/tick | strong |
-| Coolant / IAT | NTC index 0 = cold .. FF = hot (deg C conversion unknown) | strong |
+| Coolant / IAT | NTC index 0 = cold .. FF = hot. Proposed in PR #1 (from the KF11 image): deg C = value x 0.625 - 40, so the 8-point axis 0..224 = -40..100 deg C in 20 deg C steps | strong (index) / working (deg C) |
 | Load `BD` | raw air charge per 120 deg; map rows step 0x100 | strong |
 | Timers | RTI 4.096 ms; main slice 8.192 ms; slots 16 ms .. 2.1 s | confirmed |
 
 The checksum: the 16-bit word sum over `0x8000-0xFFFF` must stay `0xAA55`. It is checked only by the factory ROM test. If you change any value, re-balance one of the unused words (`0xFFBE` = `FA63` sits unreferenced between the code and the vectors; `0x8005-0x8008` are unreferenced too).
 
-## Part 1: KL05 (1KL05_C) calibration catalogue, part 1: ROM 0x8000-0x86FF (+ base spark map to 0x8715)
+## Part 1: KL05 (KL05_C) calibration catalogue, part 1: ROM 0x8000-0x86FF (+ base spark map to 0x8715)
 
 Static analysis of firmware/ECU_079753-1815.bin (CPU address = file offset + 0x8000). Every code reference from
 the code cross-reference list into 0x8000-0x86FF is covered (379 referenced addresses; 406 TSV lines incl. table headers
@@ -82,8 +82,9 @@ outside this range. Here the axis is always built in code before the call, using
 | Range | Bytes | Assessment |
 |---|---|---|
 | 0x8000-0x8004 | 3F x5 | SWI fill. 0x8000 is the start of the ROM word checksum (FACTORY_TEST_MODE fa61 sums 0x8000-0xFFFF; it must be 0xAA55, and the image gives exactly 0xAA55) |
-| 0x8005-0x8008 | 97 00 92 03 | never read; probably the checksum balance word and/or a part/calibration ID (working) |
-| 0x8009-0x800F | "1KL05_C" | ROM ID string, not read by code |
+| 0x8005-0x8006 | 97 00 | never read, meaning unknown |
+| 0x8007-0x8009 | 92 03 31 | build date, BCD yy mm dd = 1992-03-31 (not read by code) |
+| 0x800A-0x800F | "KL05_C" | ROM ID string, not read by code |
 | 0x8010-0x802F | 3F x32 | padding |
 | 0x8330-0x8331 | 01 03 | unused. The 14-point table 8322 clamps at index 13 with fraction 0, and 8332 has no header. Looks like a calibration remnant, not padding |
 
@@ -108,15 +109,16 @@ strides, or as the low byte of a 16-bit constant. The tables are packed back-to-
 #### ROM_CHECKSUM_START_8000 / ROM header — 0x8000-0x802F (48 bytes)
 - Type: header block (not a calibration table).
 - 0x8000: start of the ROM checksum. FACTORY_TEST_MODE_F9BD@fa61 adds up all 16-bit words from 0x8000 to 0xFFFF. The sum must be 0xAA55, otherwise it sets MIL (PORTD.1) and writes IAC duty 0x4E20. I summed the image: it gives exactly 0xAA55 (confirmed).
-- 0x8000-0x8004 = 3F (SWI fill). 0x8005-0x8008 = `97 00 92 03`, never read by code: probably a checksum balance word or calibration/part ID (working).
-- 0x8009-0x800F = ASCII "1KL05_C" (ROM ID string, not read by code).
+- 0x8000-0x8004 = 3F (SWI fill). 0x8005-0x8006 = `97 00` (unknown), 0x8007-0x8009 = build date `92 03 31` (BCD). None of it is read by code.
+- 0x800A-0x800F = ASCII "KL05_C" (ROM ID string, not read by code).
 - 0x8010-0x802F = 0x3F fill (32 bytes of padding).
 
 | addr | bytes | meaning |
 |---|---|---|
 | 8000-8004 | 3F 3F 3F 3F 3F | fill |
-| 8005-8008 | 97 00 92 03 | unreferenced; checksum balance / ID (working) |
-| 8009-800F | 31 4B 4C 30 35 5F 43 | "1KL05_C" |
+| 8005-8006 | 97 00 | unreferenced, unknown |
+| 8007-8009 | 92 03 31 | build date 1992-03-31 (BCD) |
+| 800A-800F | 4B 4C 30 35 5F 43 | "KL05_C" |
 | 8010-802F | 3F x32 | padding |
 
 #### Configuration switches — 0x8030-0x8033 (4 bytes)
@@ -1583,7 +1585,7 @@ Values are in advance counts (0.234 deg). For example, SW1 RET 42 = 9.8 deg reta
 #### TBL_SPARK_ALTREF_CORR_VS_RPM_8552 — 0x8552-0x855F (14 bytes)
 - Type: 1D u8, 14 points, GET_DE_NORMALIZED + LIB_INTERP1D_U8. Axis: ENGINE_SPEED_DE, **500..7000 rpm in 500 rpm steps**.
 - Output: SPARK_CORR_ALTREF_2C0D via CALC_SPARK_ALTREF_CORR_2C0D@d16d.
-- Meaning: additive advance correction (0x80 neutral) active only in SYNC_FALLBACK_STATE_6E.0 (alternate/backup reference mode). Retards by up to 12 counts (2.8 deg) at mid rpm. Confidence: working.
+- Meaning: additive advance correction (0x80 neutral) active only in SYNC_FALLBACK_STATE_6E.0 (= NE1 selected by $1002.7; was: alternate/backup reference mode). Retards by up to 12 counts (2.8 deg) at mid rpm. Confidence: working.
 
 | in | 500 | 1000 | 1500 | 2000 | 2500 | 3000 | 3500 | 4000 | 4500 | 5000 | 5500 | 6000 | 6500 | 7000 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

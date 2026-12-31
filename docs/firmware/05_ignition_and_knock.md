@@ -38,6 +38,10 @@ spark ISR: 2C01 = clamp(2C00 - KNOCK_RETARD_2C05, min CAL 8498 = 0x11, max 2C0A 
 - If event B is at 10 deg BTDC (usual Mazda base timing; check with a timing light), then:
   - main map 34..239 = about 1..49 deg BTDC;
   - limits `0x11`/`0xF7` = -2..50 deg BTDC.
+- **Alternative TDC offset (PR #1, Pavel Hrolovich):** deg BTDC = (v - 43) x 0.234, which puts event B at about 7 deg BTDC.
+  - It uses the same equation as above: spark = event A + (329 - v) x T/512, as at `d4de-d501`.
+  - It is supported by the fixed-timing constant `0x847D` = 86, which gives exactly 10.1 deg BTDC under this offset. That byte is unused in this image (`0x847C` = 0).
+  - The two offsets differ by about 3 deg. A timing-light check at a known spark value decides.
 
 | Term | Function | Table(s) | Meaning | Conf. |
 |---|---|---|---|---|
@@ -47,7 +51,7 @@ spark ISR: 2C01 = clamp(2C00 - KNOCK_RETARD_2C05, min CAL 8498 = 0x11, max 2C0A 
 | `2C14` | `d0ea` | `84A7/84A8`, timer `84A9` | after-start advance | strong |
 | `2C0F` | `d033` | gains `8482/8483`, clamps `847E/8480` | idle speed stabilisation via spark (rpm error vs `IDLE_TARGET_RPM_2CAA`) | strong |
 | `2C0C` | `d122` | `MAP 87EC/8872` (12 load x 11 rpm) | additive advance while EGR is open | working |
-| `2C0D` | `d164` | `8552[rpm]` | correction in sync-fallback mode | working |
+| `2C0D` | `d164` | `8552[rpm]` | timing correction while NE1 is selected (`6E.0`) | working |
 | `2C15` | `ce1b` | `8583[IAT]` | hot intake air retard | strong |
 | `2C11` | `cecc`, `ceae` | `8500/850A/8514/851E` (by elapsed events) | acceleration retard | strong |
 | `2C29` | `cf14`, `d3a9` | limit `8544[rpm]` | tip-in surge retard from the period history `2C34` | strong |
