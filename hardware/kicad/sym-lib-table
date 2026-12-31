@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "KL05")(type "KiCad")(uri "${KIPRJMOD}/KL05.kicad_sym")(options "")(descr "KL05 ECU reverse-engineering symbols"))
+)
