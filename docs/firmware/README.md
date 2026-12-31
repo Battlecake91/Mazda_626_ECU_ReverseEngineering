@@ -77,7 +77,7 @@ and at the end of each chapter.
 ## Contributions
 
 [PR #1](https://github.com/Battlecake91/Mazda_626_ECU_ReverseEngineering/pull/1) by Pavel Hrolovich
-(`docs/firmware_findings_from_related_images.md`) compares this image with related KL / KF images. These points
+([`docs/firmware_findings_from_related_images.md`](../firmware_findings_from_related_images.md), merged) compares this image with related KL / KF images. These points
 from it are adopted here after checking them against this image:
 
 - **ROM header:** `KL05_C` at `0x800A`, build date `92 03 31` (BCD) at `0x8007`.
