@@ -30,13 +30,13 @@
 | Fan relays | `$1002` bits 4/5/6 (bit4 = DTC 67) | Trace to 2P / 3L / 3N |
 | Fuel pump relay | `$1002` bit1 (set below 500 rpm) is the candidate | Trace to 3T |
 | PIA PB5 (IC800:7) | Active during fuel cut, cold engine or faults | Trace the IC800 output; A/T unit signal? |
-| `$1002` bit7 | Sync-fallback / backup-mode output | Trace; is it an ignitor bypass / IGf select? |
+| `$1002` bit7 | Crank signal select NE1/NE2 (strong, from PR #1) | Trace to the NE1/NE2 switch; scope NE1, NE2 and PA2 while starting |
 | Monitor output (`$1033.3`, PWM 3+4) | Diagnosis monitor (switch / O2 monitor) | Trace to the diagnosis connector |
 | Actuator monitor PIA PA4 | Read back during the actuator test | Trace to the SE123 / driver status lines |
 | `MODE_FLAGS_53` bits (IC3) and `55.2/55.3` | Load / range switches, A/T signals | Switch each input on the bench and watch which IC3 bit toggles |
 | Unused analog inputs | AN2 (digital level), AN4, mux X0 unused; X3 and X7 both feed battery | Trace AN2/AN4/X0/X7 |
 | Knock interface | SPI threshold byte + PD5 latch, window compare `$1054/$1050`, pulse count `$1073/$1075` | Identify the knock IC (secondary board) |
-| `FFD2` auxiliary pulses | Plausibility check in sync-fallback mode (IGf-like) | Find the pin of the custom interrupt |
+| `FFD2` pulses | Second crank signal (NE2 candidate), counted while NE1 is selected | Find the pin of the custom interrupt |
 | AFM characteristic | Airflow ~ 1/V^2 linearisation | Measure the AFM output vs airflow |
 | Absolute units | Coolant/IAT index -> deg C, battery index -> V, `ENGINE_LOAD_BD` -> mg/stroke | Bench: resistor substitution on the NTC inputs, variable supply |
 | Vehicle speed scaling | Pulses per 3 x 655 ms windows | Count VSS pulses vs speed |
@@ -49,5 +49,8 @@
 |---|---|---|
 | Checksum balance word | Needed for modified calibrations: word sum `8000-FFFF` must stay `AA55` | Verify that `FFBE` (unreferenced) is the intended balance word |
 | `0xE9BA` `LDX $00` | Probable original firmware bug in the idle integrator cap | Compare with other KL05 ROM revisions if available |
+| Coolant / IAT deg C scale | PR #1 proposes deg C = value x 0.625 - 40 (from the KF11 image) | Resistor substitution on the coolant input, compare with `COOLANT_TEMP_B1` |
+| Spark TDC offset | Event B = 10 deg BTDC (ours) vs value 43 = TDC (PR #1, supported by `0x847D` = 86 = 10.1 deg) | Timing light at a known spark value |
+| Factory terminal names vs working pin list | PR #1 quotes the workshop manual: 3G = G input, 3D = ground, 3I = VRIS No.1 / 3J = No.2, 3O = EGR vent / 3P = EGR vacuum | Re-measure 3G, 3D, 3I/3J, 3O/3P |
 | VRIS solenoid polarity | Firmware energises VRIS 1 (PB2, 3J) at part load above 500 rpm and only at 3250-6250 rpm at full load | Energise 3J and watch whether the shutter valve opens or closes |
 | SE074 pin 7 / PTM polarity | PTM one-shot output polarity vs active-low OC outputs | Scope IC701:4 and IC700:4 during injection |

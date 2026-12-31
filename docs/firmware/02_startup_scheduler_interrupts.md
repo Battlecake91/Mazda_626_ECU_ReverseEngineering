@@ -115,7 +115,7 @@ split-pulse service (`b792`), purge soft-PWM (`ed8a`) and knock timers (`d40b`),
 | `FFE0` TOC5 | `92BF` | IAC software PWM | strong |
 | `FFDE` TOF | `9295` | vehicle-speed window (every 5 overflows) | strong |
 | `FFF0` RTI | `9310` | see above | confirmed |
-| `FFD2` custom | `92A1` | auxiliary pulse counter (sync-fallback plausibility) | working |
+| `FFD2` custom | `92A1` | counts the second crank signal (NE2 candidate) while NE1 is selected | strong |
 | `FFD4` custom | `92B0` | latches `$1031` bit1 into `$73.1` (knock window) | working |
 | all others | `9724` | trap `BRA *` | confirmed |
 

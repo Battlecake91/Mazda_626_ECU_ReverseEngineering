@@ -31,6 +31,11 @@ This repository collects the current working notes for reverse engineering a Maz
 | [`docs/peripherals.md`](docs/peripherals.md) | Peripheral address windows and timer/injector path summary. |
 | [`docs/daughterboard_denso_ics.md`](docs/daughterboard_denso_ics.md) | Secondary-board Denso ICs (SE134, MP611, ...). |
 
+## Schematic
+
+A KiCad 9 schematic generated from the measured connections and the firmware analysis is in
+[`hardware/kicad/`](hardware/kicad/README.md) ([PDF](hardware/kicad/KL05_ECU_schematic.pdf)).
+
 ## Firmware Reverse Engineering
 
 The complete firmware analysis (all 285 functions, RAM map, calibration maps, fuel/ignition/idle/diagnosis logic) is in

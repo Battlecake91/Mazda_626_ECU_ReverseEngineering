@@ -44,7 +44,8 @@ type and wiring on the harness side (connector 3D).
 
 ### Signals
 
-- **Crank (Ne):** PA2/TIC1, both edges captured (edge sense toggled after every capture). One edge every 60 deg crank,
+- **Crank (Ne):** PA2/TIC1, both edges captured (edge sense toggled after every capture). The source is NE1 or NE2,
+  selected by `$1002` bit7 (see step 6). One edge every 60 deg crank,
   i.e. 12 per 720 deg. Edge types alternate: "A" events (`5A.7`) and "B" events (`5A.6`), 120 deg apart.
 - **Cam (G):** PA1/TIC2. Its level is sampled on every crank edge.
 
@@ -64,10 +65,12 @@ type and wiring on the harness side (connector 3D).
 5. Crank-signal faults:
    - 6 or more cam edges without a crank edge (`CAL 8E14`), or
    - 11 or more main-loop ticks with the starter on but no crank edge,
-   - sets `7C.6` (code 02, Ne) or `7C.2` (code 04).
-6. Sync fallback (`$1002.7`, `UPDATE_IGN_MODE_AND_SYNC_A0EF`):
-   - **Set** below 500 rpm, on sync or crank faults, or with TEN.
-   - **Released** only when synchronised, above 500 rpm, and the auxiliary-pulse check (vector `FFD2`, more than 15 pulses per 18 crank edges) has passed.
+   - sets `7C.6` (code 02, NE2) if NE2 is selected, or `7C.2` (code 04, NE1) if NE1 is selected.
+6. Crank signal select (`$1002.7`, `UPDATE_IGN_MODE_AND_SYNC_A0EF`, strong; interpretation from PR #1):
+   - **NE1 selected (bit set):** below 500 rpm, on crank or sync faults, or with TEN.
+   - While NE1 is selected, the custom interrupt `FFD2` counts the other crank signal (NE2 candidate). It must deliver more than 15 pulses per 18 crank edges (`CAL 8E16`/`8E17`), otherwise `6E.2` is latched and DTC 02 is set.
+   - **NE2 selected (bit cleared):** only when synchronised, above 500 rpm and the NE2 check has passed.
+   - This matches the Mazda codes 02 = NE2 and 04 = NE1: the "crank signal missing" check sets the code of whichever signal is selected.
 
 ### Period and speed
 

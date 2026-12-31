@@ -1,7 +1,7 @@
 # 10 - RAM and I/O Register Map
 
-> Generated from the annotated Ghidra project (`ghidra/symbols/all_symbols.tsv`). In chapter texts `57.7` = byte 0x57 bit 7;
-> some generated comments write bits as hex masks (`57.80` = mask 0x80) - check the listing when in doubt.
+> Generated from the annotated Ghidra project (`ghidra/symbols/all_symbols.tsv`) by `ghidra/scripts/gen_docs.py`.
+> In chapter texts `57.7` = byte 0x57 bit 7; some generated comments write bits as hex masks (`57.80` = mask 0x80).
 
 ## Keep-alive RAM (not cleared at reset)
 
@@ -97,7 +97,7 @@
 | `006B` | `OUTPUT_REQUEST_FLAGS_6B` | bit3 event-enrich request (58.6 rise), bit4 fuel-cut request (bd19), bit5 prev 58.5, bit6 prime-pulse request (58.5 rise), bit7 58.5-rise latch; bit0 set by TIC1 ISR at phase 0/6 / Existing name; bits used here: b0 once-per-rev O2 step tick (ISR phase 0/6), b1 enrich map 0x13C below 8209, b2 closed-loop global enable | confirmed |
 | `006C` | `O2_FB_FLAGS_BANK1_6C` | Bank-1 feedback flags: b7 closed loop enabled, b6 reset to 0x400 request, b5 PRC-off richen step, b4 CL started with PRC on, b3 new learn value, b2 step tick, b1 O2-check ramp active | strong |
 | `006D` | `O2_FB_FLAGS_BANK2_6D` | Bank-2 feedback flags, same layout as O2_FB_FLAGS_BANK1_6C | strong |
-| `006E` | `SYNC_FALLBACK_STATE_6E` | .01 PORT_1002.7 fallback output asserted .02 aux plausibility window started .04 aux pulse check failed (latched) .08 aux pulse check passed; .40/.80 used by UPDATE_INJ_PHASE_AND_DISPATCH | strong |
+| `006E` | `SYNC_FALLBACK_STATE_6E` | Crank-signal source state: .01 mirror of $1002.7 (1 = NE1 selected) .02 NE2 check window started .04 NE2 pulse check failed (latched) .08 NE2 pulse check passed; .40/.80 used by UPDATE_INJ_PHASE_AND_DISPATCH. $1002 bit7 selects which crank signal feeds TIC1: set = NE1 (start, below 500 rpm, faults, TEN), cleared = NE2 once NE2 has been verified via the FFD2 pulse count (interpretation from PR #1, Pavel Hrolovich; consistent with DTC 02 = NE2 / 04 = NE1) | strong |
 | `006F` | `SPARK_MODE_6F` | One-hot spark mode: 1 fixed/crank, 2 fixed 847D, 4 idle, 8 map | strong |
 | `0070` | `SPARK_MODE_ISR_70` | Copy of 6F for ISR (D891 uses bits 0x05) | strong |
 | `0071` | `IGN_KNOCK_FLAGS_71` | b0 copy of 49.7, b3 use knock fallback map 8718, b4 clear knock retard request, b6 surge retard active, b7 spark late (scheduled from event B) / Bits (knock part): bit3 = low-octane spark map selected (ce4e uses 2D map 8718 instead of 8644), bit4 = map-switch event (ce41 clears retard 2C05 once), bit0 = previous state of $49.7; bits 6/7 written by other ignition code | strong |
@@ -111,7 +111,7 @@
 | `0079` | `PURGE_FLAGS_79` | .0 purge enabled, .1 O2 correction outside window (increase reduction) | strong |
 | `007A` | `STATE_FLAGS_7A` | .0 sensors OK & warm (PB5 logic), .1 injection inhibit/cut active, .3 prev $4F.4, .4 prev long-idle $57.7, .5 prev tip-in state, .6 prev A/C allowed, .7 A/C allowed (no cut active and A/C requested) | strong |
 | `007B` | `FAN_FLAGS_7B` | .0 fan1 request, .1 fan1 request edge, .2 fan2 request, .3 fan2 edge, .4 fan3 request, .5 fan3 edge | confirmed |
-| `007C` | `DTC_FLAGS_ENGINE_7C` | Current engine-signal DTC bits (verified via TBL_DTC_FLASH_BITS_F7A6/F7F3): .1=code01 ignition (no writer in this firmware), .6=02 Ne(crank), .3=03 G(cam), .2=04, .4=05 knock, .7=08 airflow meter, .0=actuator-test baseline fault; MIL mask 0xDC (code 01 does not light MIL) | confirmed |
+| `007C` | `DTC_FLAGS_ENGINE_7C` | Current engine-signal DTC bits (verified via TBL_DTC_FLASH_BITS_F7A6/F7F3): .1=code01 IGF ignition confirmation (no writer in this firmware), .6=02 NE2 crank signal (missing while NE2 selected), .3=03 G cam signal, .2=04 NE1 crank signal (missing while NE1 selected), .4=05 knock, .7=08 airflow meter, .0=actuator-test baseline fault; MIL mask 0xDC | confirmed |
 | `007D` | `DIAG_FAULT_PENDING_7D` | First-detection flags for 7C (bit7 AFM, bit4 mux X1) | confirmed |
 | `007E` | `DTC_FLAGS_SENSOR_7E` | Current sensor DTC bits (verified via F7A6/F7F3): .0=09 coolant, .1=10 intake air temp, .2=12 throttle pos, .3=14 baro, .4=16 EGR, .5=69 fan thermo sensor; MIL mask 0x3F | confirmed |
 | `007F` | `SENSOR_FAULT_PENDING_7F` | Current out-of-range flags, same bit layout as 7E | strong |
@@ -186,7 +186,7 @@
 | `00E5` | `START_BLANKING_E5` | Loaded with CAL 8E15 at starter-on at standstill (a0ef), decremented in a449; blocks aux pulse plausibility counting | confirmed |
 | `00E6` | `CAM_EDGES_AFTER_START_E6` | Init CAL 8E18, decremented per TIC2 edge; 0 required before leaving bypass mode / Loaded with CAL 8E18 (3) at start, decremented per cam edge; must be 0 before PORT_1002.7 can be released (a0ef) | confirmed |
 | `00E7` | `CRANK_EDGE_WINDOW_E7` | Crank edge counter for the aux pulse plausibility window (length CAL 8E16 = 18 edges) | confirmed |
-| `00E8` | `AUX_PULSE_COUNT_E8` | Pulses counted by FFD2 handler while PORT_1002.7 asserted; compared with CAL 8E17 at end of window -> 6E.08 ok / 6E.04 fault | confirmed |
+| `00E8` | `AUX_PULSE_COUNT_E8` | NE2 candidate pulses counted by the FFD2 handler while NE1 is selected ($1002.7 set); compared with CAL 8E17 after 18 crank edges -> 6E.08 ok / 6E.04 fault (with CAL 8032 = 0 -> DTC 02) | strong |
 | `00E9` | `ENGINE_PERIOD_CURRENT_E9` | Time per 120 deg crank (between A events) = 2 x TCNT delta => 1 us units if TCNT = 2 us; FFFF = stopped. RPM = 20,000,000 / E9 | strong |
 | `00EB` | `ENGINE_EVENT_A_PERIOD_RAW_EB` | Raw A-event period (1 us), before averaging | confirmed |
 | `00ED` | `ENGINE_PERIOD_PREVIOUS_ED` | Previous ENGINE_PERIOD_CURRENT_E9 | confirmed |
@@ -305,7 +305,7 @@
 |---|---|---|---|
 | `1000` | `HC11_PORTA_1000` | PA0 = IC3 vehicle speed sensor, PA1 = IC2 cam (G) signal level, PA2 = IC1 crank (Ne) signal level, PA7 checked in TIC1 ISR | strong |
 | `1001` | `MCU_DDRA_1001` | MCU register (P2/K-family layout, custom Denso SC402617FN; verify) | working |
-| `1002` | `MCU_PORT_1002` | Custom output port (DDR $1003): bit1 = set while rpm < 500 (fuel pump relay candidate, active low = on when running), bit4 fan relay (DTC 67, high=on), bit5 fan relay (low=on), bit6 fan relay (high=on), bit7 sync-fallback/backup ignition mode, bits2/3 spare | strong |
+| `1002` | `MCU_PORT_1002` | Custom output port (DDR $1003): bit1 = set while rpm < 500 (fuel pump relay candidate), bit4 fan relay (DTC 67, high=on), bit5 fan relay (low=on), bit6 fan relay (high=on), bit7 = crank signal select NE1 (1) / NE2 (0), bits2/3 spare | strong |
 | `1003` | `MCU_PORT_1002_DDR_1003` | Direction register for 1002 (0xFE: bit0 input) | working |
 | `1004` | `MCU_PORTB_1004` | MCU register (P2/K-family layout, custom Denso SC402617FN; verify) | working |
 | `1005` | `MCU_PORTF_1005` | MCU register (P2/K-family layout, custom Denso SC402617FN; verify) | working |
@@ -421,7 +421,7 @@
 | `2C0A` | `SPARK_ADVANCE_MAX_2C0A` | Copy of 2C09 used by D888 as upper clamp | strong |
 | `2C0B` | `SPARK_CORR_COOLANT_2C0B` | Coolant-temperature advance correction (0x2B neutral) | strong |
 | `2C0C` | `SPARK_CORR_EGR_2C0C` | Additive advance from maps 87EC/8872 when 2CC0-2CC3 > 8491 (EGR candidate) | working |
-| `2C0D` | `SPARK_CORR_ALTREF_2C0D` | Rpm-dependent correction (0x80 neutral) active only in 6E.0 mode | working |
+| `2C0D` | `SPARK_CORR_ALTREF_2C0D` | Rpm-dependent spark correction (0x80 neutral) active only while NE1 is selected (6E.0) | working |
 | `2C0E` | `SPARK_RETARD_SHIFT_2C0E` | Retard during 58.4 window (torque reduction), decays 84A6 | working |
 | `2C0F` | `SPARK_CORR_IDLE_SPEED_2C0F` | Idle speed feedback advance correction (0x80 neutral) | strong |
 | `2C10` | `SPARK_RETARD_FUELCUT_RECOVERY_2C10` | Retard step after fuel cut ends, decays | working |

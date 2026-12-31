@@ -591,9 +591,8 @@ undefined2 ISR_TOF_9295(undefined1 param_1)
 
 // ===== ISR_CUSTOM_TIMER_FFD2_92A1 @ 92a1
 
-/* Custom vector FFD2 (TFLG2 bit1, enabled by TMSK2 bit1): handler a3ab counts edges in e8 while
-   port 1002 bit7 set and e5=0; if fault 7C.2 set clears e1/e3 and decrements
-   ENGINE_SYNC_TIMEOUT_COUNTER_E2, 0 => fault 7C.3 [strong] */
+/* Custom vector FFD2 (TFLG2 bit1, enabled by TMSK2 bit1): calls HANDLE_AUX_PULSE_FFD2_A3AB, which
+   counts the second crank signal (NE2 candidate) while NE1 is selected [strong] */
 
 undefined2 ISR_CUSTOM_TIMER_FFD2_92A1(undefined1 param_1)
 
@@ -2114,10 +2113,9 @@ undefined2 CALC_ENGINE_SPEED_SCALE_FROM_PERIOD_A09E(void)
 
 // ===== UPDATE_IGN_MODE_AND_SYNC_A0EF @ a0ef
 
-/* Every 8 ms: port 1002 bit1 = rpm<500 (RPM_FLAGS_43.4 clear); port 1002 bit7 (ignition
-   fail-safe/bypass mode candidate, mirrored in 6E.0) set on low rpm, sync faults 7C.3/7C.6,
-   5A.2/5A.4, TEST input or CAL 8032, cleared when synchronised; starter edge (55.0) below 500 rpm
-   reloads sync counters and phase [working] */
+/* Every 8 ms: $1002 bit1 = rpm<500; $1002 bit7 = crank signal select: NE1 (set) on low rpm,
+   sync/crank faults 7C.3/7C.6, 5A.2/5A.4, TEN or CAL 8032; switched to NE2 (cleared) when
+   synchronised above 500 rpm and the NE2 pulse check passed (6E.08, E6 = 0) [strong] */
 
 void UPDATE_IGN_MODE_AND_SYNC_A0EF(void)
 
@@ -2404,9 +2402,8 @@ LAB_a39e:
 
 // ===== HANDLE_AUX_PULSE_FFD2_A3AB @ a3ab
 
-/* Called from custom vector FFD2 ISR (TFLG2 bit1): counts pulses in E8 while PORT_1002.7 asserted
-   and start blanking E5 expired; if 7C.04 clears E1/E3 and (not synced, engine not stopped, 6E.1
-   clear) decrements E2 -> 7C.08 on expiry [strong] */
+/* FFD2 handler: counts NE2 candidate pulses in E8 while $1002.7 = NE1 selected and start blanking
+   E5 expired; with 7C.04 (NE1 fault) clears E1/E3 and decrements the sync timeout E2 [strong] */
 
 void HANDLE_AUX_PULSE_FFD2_A3AB(void)
 
@@ -2435,9 +2432,9 @@ void HANDLE_AUX_PULSE_FFD2_A3AB(void)
 
 // ===== HANDLE_CAM_EDGE_TIC2_A3E1 @ a3e1
 
-/* TIC2 (PA1 cam signal) handler: toggles IC2 edge sense (both edges), decrements E6, counts E3 =
-   cam edges since last crank edge; E3>=CAL 8E14 (6) => crank signal missing: sets 7C.40 (or 7C.04
-   when PORT_1002.7 asserted) [confirmed] */
+/* TIC2 (PA1 cam/G signal) handler: toggles IC2 edge sense, decrements E6, counts E3 = cam edges
+   since last crank edge; E3 >= CAL 8E14 (6) => selected crank signal missing: 7C.40 = DTC 02 NE2
+   (NE2 selected) or 7C.04 = DTC 04 NE1 (NE1 selected) [strong] */
 
 void HANDLE_CAM_EDGE_TIC2_A3E1(void)
 
@@ -8133,8 +8130,8 @@ void CALC_SPARK_EGR_CORR_2C0C(void)
 
 // ===== CALC_SPARK_ALTREF_CORR_2C0D @ d164
 
-/* 2C0D = table 8552 vs DE when 6E.0 (alternate/backup reference mode mirroring $1002.7), else 0x80
-   neutral [working] */
+/* 2C0D = table 8552 vs DE while NE1 is selected (6E.0 mirrors $1002.7), else 0x80 neutral: timing
+   offset for the other crank signal [working] */
 
 void CALC_SPARK_ALTREF_CORR_2C0D(void)
 
@@ -12612,6 +12609,7 @@ void ACTTEST_STEP1_PRC_F885(void)
 
 {
   byte bVar1;
+  undefined1 uVar2;
   undefined2 in_stack_00000000;
   
   bVar1 = PIA_PORTB_DDRB;
@@ -12619,7 +12617,42 @@ void ACTTEST_STEP1_PRC_F885(void)
   if ((~VARIANT_CODE_STRAPS_5E & 2) == 0) {
     return;
   }
-  ACTTEST_NEXT_STEP_F915(in_stack_00000000);
+  if (8 < (byte)(TMP_Y_SAVE_24 + 1)) {
+    bVar1 = HC11_PORTA_1000;
+    HC11_PORTA_1000 = bVar1 | 8;
+    bVar1 = HC11_TCTL1_1020;
+    HC11_TCTL1_1020 = bVar1 | 3;
+    bVar1 = MCU_PWEN_1063;
+    MCU_PWEN_1063 = bVar1 | 3;
+    bVar1 = MCU_PORT_1002;
+    MCU_PORT_1002 = bVar1 & 0xef;
+    bVar1 = MCU_PORT_1033_PWMPINS_MUXSEL;
+    MCU_PORT_1033_PWMPINS_MUXSEL = bVar1 | 4;
+    bVar1 = PIA_PORTB_DDRB;
+    PIA_PORTB_DDRB = bVar1 | 0xe;
+    bVar1 = PIA_PORTB_DDRB;
+    PIA_PORTB_DDRB = bVar1 & 0xef;
+    return;
+  }
+  DAT_0025 = 0;
+  TMP_Y_SAVE_24 = TMP_Y_SAVE_24 + 1;
+  WATCHDOG_KICK_PIA_PB7(in_stack_00000000);
+  ACTTEST_WAIT_OR_ABORT_F96B(1);
+  uVar2 = 2;
+  bVar1 = HC11_PORTA_1000;
+  if ((bVar1 & 8) != 0) {
+    uVar2 = 100;
+  }
+  bVar1 = HC11_PORTA_1000;
+  HC11_PORTA_1000 = bVar1 & 0xf7;
+  bVar1 = PIA_PORTB_DDRB;
+  PIA_PORTB_DDRB = bVar1 & 0xe3;
+  bVar1 = MCU_PORT_1002;
+  MCU_PORT_1002 = bVar1 | 0x10;
+  bVar1 = MCU_PORT_1033_PWMPINS_MUXSEL;
+  MCU_PORT_1033_PWMPINS_MUXSEL = bVar1 & 0xf8;
+  ACTTEST_WAIT_OR_ABORT_F96B(uVar2);
+  (**(code **)((short)&JT_F947 + (ushort)(byte)(TMP_Y_SAVE_24 << 1)))();
   return;
 }
 
@@ -12648,6 +12681,7 @@ void ACTTEST_STEP3_EGR_VAC_F89B(void)
 
 {
   byte bVar1;
+  undefined1 uVar2;
   undefined2 in_stack_00000000;
   
   bVar1 = MCU_PORT_1033_PWMPINS_MUXSEL;
@@ -12655,7 +12689,42 @@ void ACTTEST_STEP3_EGR_VAC_F89B(void)
   if ((~VARIANT_CODE_STRAPS_5E & 2) == 0) {
     return;
   }
-  ACTTEST_NEXT_STEP_F915(in_stack_00000000);
+  if (8 < (byte)(TMP_Y_SAVE_24 + 1)) {
+    bVar1 = HC11_PORTA_1000;
+    HC11_PORTA_1000 = bVar1 | 8;
+    bVar1 = HC11_TCTL1_1020;
+    HC11_TCTL1_1020 = bVar1 | 3;
+    bVar1 = MCU_PWEN_1063;
+    MCU_PWEN_1063 = bVar1 | 3;
+    bVar1 = MCU_PORT_1002;
+    MCU_PORT_1002 = bVar1 & 0xef;
+    bVar1 = MCU_PORT_1033_PWMPINS_MUXSEL;
+    MCU_PORT_1033_PWMPINS_MUXSEL = bVar1 | 4;
+    bVar1 = PIA_PORTB_DDRB;
+    PIA_PORTB_DDRB = bVar1 | 0xe;
+    bVar1 = PIA_PORTB_DDRB;
+    PIA_PORTB_DDRB = bVar1 & 0xef;
+    return;
+  }
+  DAT_0025 = 0;
+  TMP_Y_SAVE_24 = TMP_Y_SAVE_24 + 1;
+  WATCHDOG_KICK_PIA_PB7(in_stack_00000000);
+  ACTTEST_WAIT_OR_ABORT_F96B(1);
+  uVar2 = 2;
+  bVar1 = HC11_PORTA_1000;
+  if ((bVar1 & 8) != 0) {
+    uVar2 = 100;
+  }
+  bVar1 = HC11_PORTA_1000;
+  HC11_PORTA_1000 = bVar1 & 0xf7;
+  bVar1 = PIA_PORTB_DDRB;
+  PIA_PORTB_DDRB = bVar1 & 0xe3;
+  bVar1 = MCU_PORT_1002;
+  MCU_PORT_1002 = bVar1 | 0x10;
+  bVar1 = MCU_PORT_1033_PWMPINS_MUXSEL;
+  MCU_PORT_1033_PWMPINS_MUXSEL = bVar1 & 0xf8;
+  ACTTEST_WAIT_OR_ABORT_F96B(uVar2);
+  (**(code **)((short)&JT_F947 + (ushort)(byte)(TMP_Y_SAVE_24 << 1)))();
   return;
 }
 
@@ -12669,6 +12738,7 @@ void ACTTEST_STEP4_EGR_VENT_F8AA(void)
 
 {
   byte bVar1;
+  undefined1 uVar2;
   undefined2 in_stack_00000000;
   
   bVar1 = MCU_PORT_1033_PWMPINS_MUXSEL;
@@ -12676,7 +12746,42 @@ void ACTTEST_STEP4_EGR_VENT_F8AA(void)
   if ((~VARIANT_CODE_STRAPS_5E & 2) == 0) {
     return;
   }
-  ACTTEST_NEXT_STEP_F915(in_stack_00000000);
+  if (8 < (byte)(TMP_Y_SAVE_24 + 1)) {
+    bVar1 = HC11_PORTA_1000;
+    HC11_PORTA_1000 = bVar1 | 8;
+    bVar1 = HC11_TCTL1_1020;
+    HC11_TCTL1_1020 = bVar1 | 3;
+    bVar1 = MCU_PWEN_1063;
+    MCU_PWEN_1063 = bVar1 | 3;
+    bVar1 = MCU_PORT_1002;
+    MCU_PORT_1002 = bVar1 & 0xef;
+    bVar1 = MCU_PORT_1033_PWMPINS_MUXSEL;
+    MCU_PORT_1033_PWMPINS_MUXSEL = bVar1 | 4;
+    bVar1 = PIA_PORTB_DDRB;
+    PIA_PORTB_DDRB = bVar1 | 0xe;
+    bVar1 = PIA_PORTB_DDRB;
+    PIA_PORTB_DDRB = bVar1 & 0xef;
+    return;
+  }
+  DAT_0025 = 0;
+  TMP_Y_SAVE_24 = TMP_Y_SAVE_24 + 1;
+  WATCHDOG_KICK_PIA_PB7(in_stack_00000000);
+  ACTTEST_WAIT_OR_ABORT_F96B(1);
+  uVar2 = 2;
+  bVar1 = HC11_PORTA_1000;
+  if ((bVar1 & 8) != 0) {
+    uVar2 = 100;
+  }
+  bVar1 = HC11_PORTA_1000;
+  HC11_PORTA_1000 = bVar1 & 0xf7;
+  bVar1 = PIA_PORTB_DDRB;
+  PIA_PORTB_DDRB = bVar1 & 0xe3;
+  bVar1 = MCU_PORT_1002;
+  MCU_PORT_1002 = bVar1 | 0x10;
+  bVar1 = MCU_PORT_1033_PWMPINS_MUXSEL;
+  MCU_PORT_1033_PWMPINS_MUXSEL = bVar1 & 0xf8;
+  ACTTEST_WAIT_OR_ABORT_F96B(uVar2);
+  (**(code **)((short)&JT_F947 + (ushort)(byte)(TMP_Y_SAVE_24 << 1)))();
   return;
 }
 
@@ -12864,12 +12969,10 @@ void ACTTEST_WAIT_OR_ABORT_F96B(undefined2 param_1)
 // ===== FACTORY_TEST_MODE_F9BD @ f9bd
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
-/* Every 16 ms: factory/EOL test mode; entry when TEN grounded + PA0 high + rpm<0x2000 + ECT ADC
-   (and/or IAT ADC) < 7 for 8 calls -> FACTORY_TEST_STATE_2CF6=A5 (output test) / 5A (IAT grounded
-   variant) or ROM_RAM_TEST_REQ_2CF7=A5 ($53.2); A5 at rpm 0: destructive ROM checksum (word sum
-   8000-FFFF = AA55), RAM 0000-01FF and 2C00-2FFF pattern tests, result on MIL/monitor, then reset;
-   output-test: selects one output (table FC7C) and one sensor value (pointer table FCC4) by switch
-   pattern ($53/$55 vs FC58) and emits the value as pulse width on OC4 (injector A pin) [strong] */
+/* Every 66 ms slot: factory/EOL test mode. Entry needs TEN grounded + starter input PA0 high +
+   engine speed DE >= 0x2000 (>= 8000 rpm, simulated on the bench; f9e8 CPD #$2000 / BCS aborts) +
+   coolant ADC < 7, or IAT ADC < 7 with idle switch open, for 8 calls -> FACTORY_TEST_MODE_2CF6 = A5
+   (output test) / 5A, or ROM_RAM_TEST_REQ_2CF7 = A5 with 53.2 [confirmed] */
 
 byte * FACTORY_TEST_MODE_F9BD(void)
 

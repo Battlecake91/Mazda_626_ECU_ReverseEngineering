@@ -8,7 +8,7 @@ CAL_VARIANT_CONFIG_8030:
 CAL_VARIANT_SCALE_SEL_8031:
   8031  01         undefined1 01h                           ; u8 = 1: selects VARIANT_SCALE_SEL_5C one-hot (1->.01, 2->.02, else .04) = airflow/charge/PW scale set (AFM factor 0x95 for .01) in 9ad7/9bf7/be1f [confirmed]
 CAL_SYNC_FALLBACK_SEL_8032:
-  8032  00         undefined1 00h                           ; u8 = 0: non-zero disables the 7C.04/7C.40 cam/crank sync fallback and DTC logic in UPDATE_IGN_MODE_AND_SYNC_A0EF (a101) and UPDATE_ENGINE_SYNC_AND_PHASE_A19D (a1d0, a225) [confirmed]
+  8032  00         undefined1 00h                           ; u8 = 0: non-zero forces NE1 selection ($1002.7) and disables the NE2 pulse check / DTC 02-04 logic in UPDATE_IGN_MODE_AND_SYNC_A0EF (a101) and UPDATE_ENGINE_SYNC_AND_PHASE_A19D (a1d0, a225) [confirmed]
 CAL_TPS_IDLE_CHECK_ENABLE_8033:
   8033  01         undefined1 01h                           ; u8 = 1: when non-zero (and TPS ok, idle TPS learned 0011.0, !55.7, after-start timer 0) idle state 57.20 = idle switch 55.02 AND TPS-closed 57.10 (ad4d) [confirmed]
 8034  ?? undefined x1 : 7F
@@ -1649,7 +1649,7 @@ LAB_9293:
   92a0  3B         RTI
 
 ; ================= FUNCTION ISR_CUSTOM_TIMER_FFD2_92A1 @92a1
-; Custom vector FFD2 (TFLG2 bit1, enabled by TMSK2 bit1): handler a3ab counts edges in e8 while port 1002 bit7 set and e5=0; if fault 7C.2 set clears e1/e3 and decrements ENGINE_SYNC_TIMEOUT_COUNTER_E2, 0 => fault 7C.3 [strong]
+; Custom vector FFD2 (TFLG2 bit1, enabled by TMSK2 bit1): calls HANDLE_AUX_PULSE_FFD2_A3AB, which counts the second crank signal (NE2 candidate) while NE1 is selected [strong]
   92a1  143740     BSET 0x0037,0x40 ->ISR_ACTIVE_FLAGS_37
   92a4  8602       LDAA #0x2
   92a6  B71025     STAA 0x1025 ->MCU_TFLG2_1025
@@ -3453,7 +3453,7 @@ TBL_RECIP_80000_A0DD:
   a0ed  1387       dw 1387h
 
 ; ================= FUNCTION UPDATE_IGN_MODE_AND_SYNC_A0EF @a0ef
-; Every 8 ms: port 1002 bit1 = rpm<500 (RPM_FLAGS_43.4 clear); port 1002 bit7 (ignition fail-safe/bypass mode candidate, mirrored in 6E.0) set on low rpm, sync faults 7C.3/7C.6, 5A.2/5A.4, TEST input or CAL 8032, cleared when synchronised; starter edge (55.0) below 500 rpm reloads sync counters and phase [working]
+; Every 8 ms: $1002 bit1 = rpm<500; $1002 bit7 = crank signal select: NE1 (set) on low rpm, sync/crank faults 7C.3/7C.6, 5A.2/5A.4, TEN or CAL 8032; switched to NE2 (cleared) when synchronised above 500 rpm and the NE2 pulse check passed (6E.08, E6 = 0) [strong]
   a0ef  12431008   BRSET 0x0043,0x10,0xa0fb ->RPM_FLAGS_43 ->LAB_a0fb
   a0f3  CE1002     LDX #0x1002
   a0f6  1C0002     BSET 0x0,IX,0x2 ->MCU_PORT_1002
@@ -3775,7 +3775,7 @@ LAB_a3aa:
   a3aa  39         RTS
 
 ; ================= FUNCTION HANDLE_AUX_PULSE_FFD2_A3AB @a3ab
-; Called from custom vector FFD2 ISR (TFLG2 bit1): counts pulses in E8 while PORT_1002.7 asserted and start blanking E5 expired; if 7C.04 clears E1/E3 and (not synced, engine not stopped, 6E.1 clear) decrements E2 -> 7C.08 on expiry [strong]
+; FFD2 handler: counts NE2 candidate pulses in E8 while $1002.7 = NE1 selected and start blanking E5 expired; with 7C.04 (NE1 fault) clears E1/E3 and decrements the sync timeout E2 [strong]
   a3ab  CE1002     LDX #0x1002
   a3ae  1F00800D   BRCLR 0x0,IX,0x80,0xa3bf ->LAB_a3bf ->MCU_PORT_1002
   a3b2  96E5       LDAA 0x00e5 ->START_BLANKING_E5
@@ -3805,7 +3805,7 @@ LAB_a3e0:
   a3e0  39         RTS
 
 ; ================= FUNCTION HANDLE_CAM_EDGE_TIC2_A3E1 @a3e1
-; TIC2 (PA1 cam signal) handler: toggles IC2 edge sense (both edges), decrements E6, counts E3 = cam edges since last crank edge; E3>=CAL 8E14 (6) => crank signal missing: sets 7C.40 (or 7C.04 when PORT_1002.7 asserted) [confirmed]
+; TIC2 (PA1 cam/G signal) handler: toggles IC2 edge sense, decrements E6, counts E3 = cam edges since last crank edge; E3 >= CAL 8E14 (6) => selected crank signal missing: 7C.40 = DTC 02 NE2 (NE2 selected) or 7C.04 = DTC 04 NE1 (NE1 selected) [strong]
   a3e1  B61021     LDAA 0x1021 ->MCU_TCTL2_1021
   a3e4  125B200C   BRSET 0x005b,0x20,0xa3f4 ->ENGINE_EDGE_INIT_FLAGS_5B ->LAB_a3f4
   a3e8  145B20     BSET 0x005b,0x20 ->ENGINE_EDGE_INIT_FLAGS_5B
@@ -9725,7 +9725,7 @@ LAB_d160:
   d163  39         RTS
 
 ; ================= FUNCTION CALC_SPARK_ALTREF_CORR_2C0D @d164
-; 2C0D = table 8552 vs DE when 6E.0 (alternate/backup reference mode mirroring $1002.7), else 0x80 neutral [working]
+; 2C0D = table 8552 vs DE while NE1 is selected (6E.0 mirrors $1002.7), else 0x80 neutral: timing offset for the other crank signal [working]
   d164  8680       LDAA #0x80
   d166  136E0109   BRCLR 0x006e,0x1,0xd173 ->SYNC_FALLBACK_STATE_6E ->LAB_d173
   d16a  BDFE6F     JSR 0xfe6f ->GET_DE_NORMALIZED
@@ -14845,7 +14845,7 @@ LAB_f99a:
 f9a5  ?? undefined x24 : 3F 3F 3F 3F 3F 3F 3F 3F 3F 3F 3F 3F 3F 3F 3F 3F 3F 3F 3F 3F 3F 3F 3F 3F
 
 ; ================= FUNCTION FACTORY_TEST_MODE_F9BD @f9bd
-; Every 16 ms: factory/EOL test mode; entry when TEN grounded + PA0 high + rpm<0x2000 + ECT ADC (and/or IAT ADC) < 7 for 8 calls -> FACTORY_TEST_STATE_2CF6=A5 (output test) / 5A (IAT grounded variant) or ROM_RAM_TEST_REQ_2CF7=A5 ($53.2); A5 at rpm 0: destructive ROM checksum (word sum 8000-FFFF = AA55), RAM 0000-01FF and 2C00-2FFF pattern tests, result on MIL/monitor, then reset; output-test: selects one output (table FC7C) and one sensor value (pointer table FCC4) by switch pattern ($53/$55 vs FC58) and emits the value as pulse width on OC4 (injector A pin) [strong]
+; Every 66 ms slot: factory/EOL test mode. Entry needs TEN grounded + starter input PA0 high + engine speed DE >= 0x2000 (>= 8000 rpm, simulated on the bench; f9e8 CPD #$2000 / BCS aborts) + coolant ADC < 7, or IAT ADC < 7 with idle switch open, for 8 calls -> FACTORY_TEST_MODE_2CF6 = A5 (output test) / 5A, or ROM_RAM_TEST_REQ_2CF7 = A5 with 53.2 [confirmed]
   f9bd  F62CF6     LDAB 0x2cf6 ->FACTORY_TEST_MODE_2CF6
   f9c0  1355800E   BRCLR 0x0055,0x80,0xf9d2 ->SWITCH_INPUTS_55 ->LAB_f9d2
   f9c4  C15A       CMPB #0x5a

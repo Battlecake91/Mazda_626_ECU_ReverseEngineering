@@ -1,0 +1,4 @@
+{
+  "meta": {"filename": "KL05_ECU.kicad_pro", "version": 1},
+  "sheets": [["ce7b3b2c-f1f0-5106-85fc-36184c1344cd", ""], ["584dc703-2609-51e7-b688-4b1b678fcfb1", "MCU, clock and memory"], ["297a8dcf-a124-5abb-8780-b637ed88e536", "Address decoder, glue logic, timer clock"], ["5918d1e4-40ef-5957-a0d0-a8a8b40a8b3f", "PIA, PTM injector timer, input buffer"], ["573918c2-dc53-5820-8466-f396b2015127", "Level shifter IC6, analog mux IC13"], ["00aa15ee-8839-5027-93db-c3c984962756", "SE123 output drivers IC5 / IC800"], ["3482d8fa-4ff8-5317-9833-25e6f69cbe32", "Board-to-board headers A/B, C/D"], ["0f4ac5f8-da53-55b2-ae27-92f23ddf1259", "Secondary board 079721-3521 (partial)"]]
+}
